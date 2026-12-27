@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مسابقة الفرق التفاعلية - 5 أسئلة</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    h1, h2 { margin-top: 0; text-align: center; }
+    .hidden { display: none !important; }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-option {
+      background: #334155;
+      color: var(--text);
+      text-align: right;
+      border: 2px solid transparent;
+    }
+    .btn-option.selected { border-color: var(--accent); background: #0c4a6e; }
+    .btn-option.correct { background: var(--green); color: #052e16; }
+    .btn-option.wrong { background: var(--red); color: #fff; }
+    input[type="text"] {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+    .timer-box {
+      font-size: 2rem;
+      font-weight: 800;
+      text-align: center;
+      color: var(--accent);
+      margin: 12px 0;
+      padding: 8px;
+      border-radius: 12px;
+      background: #0f172a;
+    }
+    .question-text {
+      font-size: 1.3rem;
+      line-height: 1.5;
+      margin: 14px 0;
+      text-align: center;
+    }
+    .scoreboard {
+      margin-top: 16px;
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 6px;
+      border-bottom: 1px solid #1e293b;
+      font-size: 1.05rem;
+    }
+    .score-row:last-child { border-bottom: none; }
+    .badge {
+      display: inline-block;
+      background: #334155;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 1. شاشة البداية -->
+  <div id="setup-screen">
+    <h1>🏆 مسابقة الفرق</h1>
+    <p style="text-align:center; color:var(--muted);">5 أسئلة • 30 ثانية لكل سؤال</p>
+    <button class="btn btn-primary" onclick="startAsHost()">🖥️ أنا المضيف (شاشة العرض / السبورة)</button>
+    <hr style="border-color:#334155; margin:20px 0;">
+    <input type="text" id="team-name-input" placeholder="اكتب اسم فريقك (مثال: الفريق 1)" />
+    <button class="btn btn-option" style="text-align:center;" onclick="joinAsPlayer()">📱 دخول كفريق للإجابة</button>
+  </div>
+
+  <!-- 2. شاشة المضيف (تليفونك المعروض على السبورة) -->
+  <div id="host-screen" class="hidden">
+    <div style="text-align:center;">
+      <span class="badge" id="host-progress">سؤال 1 / 5</span>
+    </div>
+    <div class="timer-box" id="host-timer">30</div>
+    <div class="question-text" id="host-question"></div>
+    <div id="host-options"></div>
+    <div style="display:flex; gap:10px; margin-top:12px;">
+      <button class="btn btn-primary" id="host-start-btn" onclick="hostStartQuestion()">▶️ ابدأ السؤال (30 ثانية)</button>
+      <button class="btn btn-option" style="text-align:center;" onclick="hostNextQuestion()">⏭️ السؤال التالي</button>
+    </div>
+    <div class="scoreboard">
+      <h3 style="margin:0 0 8px 0;">📊 نتائج الفرق المباشرة</h3>
+      <div id="host-scoreboard-list"></div>
+    </div>
+  </div>
+
+  <!-- 3. شاشة اللاعب (تليفونات الزملاء) -->
+  <div id="player-screen" class="hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span class="badge" id="player-team-label"></span>
+      <span class="badge" id="player-status">في انتظار المضيف...</span>
+    </div>
+    <div class="timer-box" id="player-timer">--</div>
+    <div class="question-text" id="player-question">انتظر بدء السؤال من شاشة العرض...</div>
+    <div id="player-options"></div>
+    <p id="player-feedback" style="text-align:center; font-weight:bold; margin-top:12px;"></p>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+  // ==========================================
+  // 1. الأسئلة الـ 5 (بدّلهم حسب موضوع العرض)
+  // ==========================================
+  const QUESTIONS = [
+    {
+      q: "ما هو الهدف الأساسي من استعمال الذكاء الاصطناعي في العمل اليومي؟",
+      options: ["أ) تعويض الإنسان كلياً", "ب) تسريع المهام وتقليص الأخطاء", "ج) زيادة التعقيد الإداري", "د) إلغاء التواصل بين الفرق"],
+      correct: 1
+    },
+    {
+      q: "عند مشاركة معطيات إدارية سرية مع أدوات ذكاء اصطناعي، ما هو التصرف الأصح؟",
+      options: ["أ) نسخها مباشرة لأي موقع مجاني", "ب) نشرها للعموم", "ج) حماية المعطيات واستعمال حلول محلية أو منزوعة الهوية", "د) إرسالها عبر حسابات شخصية"],
+      correct: 2
+    },
+    {
+      q: "ما هو العنصر الأهم للحصول على إجابة دقيقة من أداة ذكاء اصطناعي؟",
+      options: ["أ) صياغة سؤال واضح ودقيق (Prompt)", "ب) كتابة كلمة واحدة فقط", "ج) إغلاق الشاشة", "د) تغيير لون المتصفح"],
+      correct: 0
+    },
+    {
+      q: "أي من المهام التالية يُفضّل التحقق البشري منها بعد توليدها آلياً؟",
+      options: ["أ) اقتراح أفكار أولية", "ب) تلخيص نص غير رسمي", "ج) القرارات الرسمية والأرقام القانونية", "د) تنسيق جدول بسيط"],
+      correct: 2
+    },
+    {
+      q: "ما هو سر نجاح العمل الجماعي في العروض التفاعلية؟",
+      options: ["أ) إطالة وقت الشرح دون تفاعل", "ب) تقسيم الوقت بوضوح وإشراك الجميع", "ج) الاكتفاء بالقراءة من الورقة", "د) تجاهل أسئلة الزملاء"],
+      correct: 1
+    }
+  ];
+
+  // ==========================================
+  // 2. إعدادات مشروعك Quiz ENa في Firebase
+  // ==========================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyCtStC_E5Zyd6SF0LgAK5C41dQ2W5Dh5u0",
+    authDomain: "quiz-ena.firebaseapp.com",
+    databaseURL: "https://quiz-ena-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "quiz-ena",
+    storageBucket: "quiz-ena.firebasestorage.app",
+    messagingSenderId: "640210054421",
+    appId: "1:640210054421:web:bfced94d5d493253e6cd1c",
+    measurementId: "G-579066SP4Y"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+  const gameRef = db.ref("quiz_game");
+
+  let myTeam = "";
+  let hostTimerInterval = null;
+  let currentQIndex = 0;
+  let hasAnsweredThisQ = false;
+
+  function startAsHost() {
+    document.getElementById("setup-screen").classList.add("hidden");
+    document.getElementById("host-screen").classList.remove("hidden");
+
+    currentQIndex = 0;
+    gameRef.set({
+      questionIndex: 0,
+      status: "waiting",
+      timeLeft: 30,
+      answers: {},
+      scores: {}
+    });
+
+    renderHostQuestion();
+
+    gameRef.on("value", (snap) => {
+      const data = snap.val();
+      if (!data) return;
+      renderScoreboard(data.scores || {}, data.answers || {});
+    });
+  }
+
+  function renderHostQuestion() {
+    const qObj = QUESTIONS[currentQIndex];
+    document.getElementById("host-progress").textContent = `سؤال ${currentQIndex + 1} / ${QUESTIONS.length}`;
+    document.getElementById("host-question").textContent = qObj.q;
+    document.getElementById("host-timer").textContent = "30";
+
+    const optBox = document.getElementById("host-options");
+    optBox.innerHTML = "";
+    qObj.options.forEach((opt) => {
+      const div = document.createElement("div");
+      div.className = "btn btn-option";
+      div.textContent = opt;
+      optBox.appendChild(div);
+    });
+  }
+
+  function hostStartQuestion() {
+    clearInterval(hostTimerInterval);
+    let timeLeft = 30;
+    gameRef.update({
+      questionIndex: currentQIndex,
+      status: "active",
+      timeLeft: timeLeft,
+      answers: {}
+    });
+
+    document.getElementById("host-timer").textContent = timeLeft;
+    hostTimerInterval = setInterval(() => {
+      timeLeft--;
+      document.getElementById("host-timer").textContent = timeLeft;
+      gameRef.update({ timeLeft });
+
+      if (timeLeft <= 0) {
+        clearInterval(hostTimerInterval);
+        revealAnswers();
+      }
+    }, 1000);
+  }
+
+  function revealAnswers() {
+    gameRef.once("value", (snap) => {
+      const data = snap.val() || {};
+      const answers = data.answers || {};
+      const scores = data.scores || {};
+      const correctIdx = QUESTIONS[currentQIndex].correct;
+
+      Object.keys(answers).forEach((team) => {
+        if (answers[team] === correctIdx) {
+          scores[team] = (scores[team] || 0) + 10;
+        } else if (scores[team] === undefined) {
+          scores[team] = 0;
+        }
+      });
+
+      gameRef.update({ status: "revealed", scores });
+
+      const optEls = document.getElementById("host-options").children;
+      if (optEls[correctIdx]) optEls[correctIdx].classList.add("correct");
+    });
+  }
+
+  function hostNextQuestion() {
+    clearInterval(hostTimerInterval);
+    if (currentQIndex < QUESTIONS.length - 1) {
+      currentQIndex++;
+      renderHostQuestion();
+      gameRef.update({
+        questionIndex: currentQIndex,
+        status: "waiting",
+        timeLeft: 30,
+        answers: {}
+      });
+    } else {
+      alert("انتهت الأسئلة الـ 5! شوف الترتيب النهائي في الأسفل.");
+    }
+  }
+
+  function renderScoreboard(scores, answers) {
+    const list = document.getElementById("host-scoreboard-list");
+    const teams = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
+    if (teams.length === 0 && Object.keys(answers).length === 0) {
+      list.innerHTML = "<div style='color:#94a3b8; text-align:center;'>في انتظار انضمام الفرق...</div>";
+      return;
+    }
+    const allTeams = Array.from(new Set([...teams, ...Object.keys(answers)]));
+    list.innerHTML = allTeams.map((t) => {
+      const answeredMark = answers[t] !== undefined ? "✅ جاوب" : "⏳";
+      return `<div class="score-row">
+                <span>${t} <small style="color:#94a3b8;">(${answeredMark})</small></span>
+                <strong>${scores[t] || 0} نقطة</strong>
+              </div>`;
+    }).join("");
+  }
+
+  function joinAsPlayer() {
+    const input = document.getElementById("team-name-input").value.trim();
+    if (!input) return alert("اكتب اسم فريقك الأول!");
+    myTeam = input;
+
+    document.getElementById("setup-screen").classList.add("hidden");
+    document.getElementById("player-screen").classList.remove("hidden");
+    document.getElementById("player-team-label").textContent = "الفريق: " + myTeam;
+
+    gameRef.child("scores/" + myTeam).transaction((val) => val || 0);
+
+    let lastQ = -1;
+    gameRef.on("value", (snap) => {
+      const data = snap.val();
+      if (!data) return;
+
+      document.getElementById("player-timer").textContent = data.timeLeft;
+      const qObj = QUESTIONS[data.questionIndex];
+
+      if (data.questionIndex !== lastQ) {
+        lastQ = data.questionIndex;
+        hasAnsweredThisQ = false;
+        document.getElementById("player-feedback").textContent = "";
+      }
+
+      if (data.status === "waiting") {
+        document.getElementById("player-status").textContent = "في انتظار بدء السؤال...";
+        document.getElementById("player-question").textContent = "استعد للسؤال رقم " + (data.questionIndex + 1);
+        document.getElementById("player-options").innerHTML = "";
+      } else if (data.status === "active") {
+        document.getElementById("player-status").textContent = "جاوب توّا!";
+        document.getElementById("player-question").textContent = qObj.q;
+        if (!hasAnsweredThisQ) renderPlayerOptions(qObj);
+      } else if (data.status === "revealed") {
+        document.getElementById("player-status").textContent = "انتهى الوقت";
+        const myAns = data.answers ? data.answers[myTeam] : undefined;
+        const fb = document.getElementById("player-feedback");
+        if (myAns === qObj.correct) {
+          fb.textContent = "✅ إجابة صحيحة! +10 نقاط";
+          fb.style.color = "#22c55e";
+        } else {
+          fb.textContent = "❌ إجابة خاطئة أو ما لحّقتش";
+          fb.style.color = "#ef4444";
+        }
+      }
+    });
+  }
+
+  function renderPlayerOptions(qObj) {
+    const box = document.getElementById("player-options");
+    box.innerHTML = "";
+    qObj.options.forEach((opt, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "btn btn-option";
+      btn.textContent = opt;
+      btn.onclick = () => {
+        if (hasAnsweredThisQ) return;
+        hasAnsweredThisQ = true;
+        btn.classList.add("selected");
+        gameRef.child("answers/" + myTeam).set(idx);
+        document.getElementById("player-feedback").textContent = "تم إرسال إجابتك! انتظر النتيجة...";
+        document.getElementById("player-feedback").style.color = "#38bdf8";
+      };
+      box.appendChild(btn);
+    });
+  }
+</script>
+</body>
+</html>
