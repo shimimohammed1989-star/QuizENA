@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -105,6 +106,27 @@
       font-size: 0.85rem;
       margin-bottom: 10px;
     }
+    .podium {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .podium-step {
+      flex: 1;
+      background: #0f172a;
+      border-radius: 12px 12px 0 0;
+      padding: 12px 8px;
+      text-align: center;
+      border: 1px solid #334155;
+    }
+    .podium-step.first { min-height: 145px; border-color: #facc15; }
+    .podium-step.second { min-height: 115px; border-color: #cbd5e1; }
+    .podium-step.third { min-height: 95px; border-color: #d97706; }
+    .podium-medal { font-size: 1.8rem; }
+    .podium-name { font-weight: 800; margin-top: 6px; word-break: break-word; }
+    .podium-score { color: var(--accent); font-size: 0.95rem; margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -141,6 +163,11 @@
       <h3 style="margin:0 0 8px 0;">📊 نتائج الفرق المباشرة</h3>
       <div id="host-scoreboard-list"></div>
     </div>
+
+    <div id="host-podium-box" class="hidden">
+      <h3 style="text-align:center; margin:16px 0 6px;">🏆 منصة التتويج النهائية</h3>
+      <div id="host-podium" class="podium"></div>
+    </div>
   </div>
 
   <!-- 3. شاشة اللاعب (تليفونات الزملاء) -->
@@ -153,6 +180,11 @@
     <div class="question-text" id="player-question">انتظر بدء السؤال من شاشة العرض...</div>
     <div id="player-options"></div>
     <p id="player-feedback" style="text-align:center; font-weight:bold; margin-top:12px;"></p>
+
+    <div id="player-podium-box" class="hidden">
+      <h3 style="text-align:center; margin:16px 0 6px;">🏆 الترتيب النهائي</h3>
+      <div id="player-podium" class="podium"></div>
+    </div>
   </div>
 </div>
 
@@ -254,6 +286,11 @@
       const data = snap.val();
       if (!data) return;
       renderScoreboard(data.scores || {}, data.answers || {});
+      if (data.status === "finished") {
+        renderPodium(data.scores || {}, "host-podium", "host-podium-box");
+      } else {
+        document.getElementById("host-podium-box").classList.add("hidden");
+      }
     });
   }
 
@@ -345,7 +382,11 @@
         answers: {}
       });
     } else {
-      alert("انتهت الأسئلة الـ 5! شوف الترتيب النهائي في الأسفل.");
+      gameRef.once("value", (snap) => {
+        const data = snap.val() || {};
+        gameRef.update({ status: "finished" });
+        renderPodium(data.scores || {}, "host-podium", "host-podium-box");
+      });
     }
   }
 
@@ -364,6 +405,40 @@
                 <strong>${scores[t] || 0} نقطة</strong>
               </div>`;
     }).join("");
+  }
+
+  function renderPodium(scores, targetId, boxId) {
+    const box = document.getElementById(boxId);
+    const container = document.getElementById(targetId);
+    if (!box || !container) return;
+
+    const entries = Object.entries(scores || {}).sort((a, b) => (b[1] || 0) - (a[1] || 0));
+    if (entries.length === 0) {
+      box.classList.add("hidden");
+      return;
+    }
+
+    const order = [
+      { idx: 1, medal: "🥈", cls: "second" },
+      { idx: 0, medal: "🥇", cls: "first" },
+      { idx: 2, medal: "🥉", cls: "third" }
+    ];
+
+    container.innerHTML = order
+      .filter((item) => entries[item.idx])
+      .map((item) => {
+        const [team, score] = entries[item.idx];
+        return `
+          <div class="podium-step ${item.cls}">
+            <div class="podium-medal">${item.medal}</div>
+            <div class="podium-name">${team}</div>
+            <div class="podium-score">${score || 0} نقطة</div>
+          </div>
+        `;
+      })
+      .join("");
+
+    box.classList.remove("hidden");
   }
 
   function joinAsPlayer() {
@@ -392,10 +467,12 @@
       }
 
       if (data.status === "waiting") {
+        document.getElementById("player-podium-box").classList.add("hidden");
         document.getElementById("player-status").textContent = "في انتظار بدء السؤال...";
         document.getElementById("player-question").textContent = "استعد للسؤال رقم " + (data.questionIndex + 1);
         document.getElementById("player-options").innerHTML = "";
       } else if (data.status === "active") {
+        document.getElementById("player-podium-box").classList.add("hidden");
         document.getElementById("player-status").textContent = "جاوب توّا!";
         document.getElementById("player-question").textContent = qObj.q;
         if (!hasAnsweredThisQ) renderPlayerOptions(qObj);
@@ -411,6 +488,11 @@
           fb.textContent = "❌ إجابة خاطئة أو ما لحّقتش";
           fb.style.color = "#ef4444";
         }
+      } else if (data.status === "finished") {
+        document.getElementById("player-status").textContent = "انتهت المسابقة!";
+        document.getElementById("player-question").textContent = "شاهد منصة التتويج النهائية 🏆";
+        document.getElementById("player-options").innerHTML = "";
+        renderPodium(data.scores || {}, "player-podium", "player-podium-box");
       }
     });
   }
