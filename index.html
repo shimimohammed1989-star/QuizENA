@@ -278,27 +278,45 @@
     }, 1000);
   }
 
-  function revealAnswers() {
-    gameRef.once("value", (snap) => {
-      const data = snap.val() || {};
-      const answers = data.answers || {};
-      const scores = data.scores || {};
-      const correctIdx = QUESTIONS[currentQIndex].correct;
 
-      Object.keys(answers).forEach((team) => {
-        if (answers[team] === correctIdx) {
-          scores[team] = (scores[team] || 0) + 10;
-        } else if (scores[team] === undefined) {
-          scores[team] = 0;
-        }
-      });
+function revealAnswers() {
+  gameRef.once("value", (snap) => {
+    const data = snap.val() || {};
+    const answers = data.answers || {};
+    const scores = data.scores || {};
+    const correctIdx = QUESTIONS[currentQIndex].correct;
+    const totalMs = 30000; // 30 ثانية
+    const startedAt = data.startedAt || Date.now();
 
-      gameRef.update({ status: "revealed", scores });
+    Object.keys(answers).forEach((team) => {
+      const ans = answers[team];
+      const chosen = (typeof ans === "object" && ans !== null) ? ans.option : ans;
+      const answeredAt = (typeof ans === "object" && ans !== null && ans.answeredAt) ? ans.answeredAt : startedAt + totalMs;
 
-      const optEls = document.getElementById("host-options").children;
-      if (optEls[correctIdx]) optEls[correctIdx].classList.add("correct");
+      if (chosen === correctIdx) {
+        const elapsed = Math.max(0, Math.min(totalMs, answeredAt - startedAt));
+        const speedRatio = 1 - (elapsed / totalMs); // من 0 (بطيء) إلى 1 (سريع جداً)
+        const points = 10 + Math.round(speedRatio * 10); // من 10 إلى 20 نقطة (بدّل الأرقام كيما تحب)
+        scores[team] = (scores[team] || 0) + points;
+      } else if (scores[team] === undefined) {
+        scores[team] = 0;
+      }
     });
-  }
+
+    gameRef.update({ status: "revealed", scores });
+
+    const optEls = document.getElementById("host-options").children;
+    if (optEls[correctIdx]) optEls[correctIdx].classList.add("correct");
+  });
+}
+
+
+  
+
+
+
+  
+  
 
   function hostNextQuestion() {
     clearInterval(hostTimerInterval);
