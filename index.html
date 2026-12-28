@@ -116,7 +116,6 @@
     <p style="text-align:center; color:var(--muted);">5 أسئلة • 30 ثانية لكل سؤال</p>
     <button class="btn btn-primary" onclick="openHostWithPin(startAsHost)">🖥️ أنا المضيف (شاشة العرض / السبورة)</button>
 
-
     <hr style="border-color:#334155; margin:20px 0;">
     <input type="text" id="team-name-input" placeholder="اكتب اسم فريقك (مثال: الفريق 1)" />
     <button class="btn btn-option" style="text-align:center;" onclick="joinAsPlayer()">📱 دخول كفريق للإجابة</button>
@@ -130,15 +129,14 @@
     <div class="timer-box" id="host-timer">30</div>
     <div class="question-text" id="host-question"></div>
     <div id="host-options"></div>
-    <div style="display:flex; gap:10px; margin-top:12px;">
+    <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
       <button class="btn btn-primary" id="host-start-btn" onclick="hostStartQuestion()">▶️ ابدأ السؤال (30 ثانية)</button>
-      
-    <button class="btn btn-option" style="text-align:center;" onclick="hostNextQuestion()">⏭️ السؤال التالي</button>
-   <button class="btn" id="btn-reset" onclick="resetGame()" style="background: #ef4444; color: #fff; margin-top: 12px;">
-  🔄 إعادة ضبط الجلسة (مسح الفرق والنقاط)
-   </button>
+      <button class="btn btn-option" style="text-align:center;" onclick="hostNextQuestion()">⏭️ السؤال التالي</button>
+      <button class="btn" id="btn-reset" onclick="resetGame()" style="background: #ef4444; color: #fff; margin-top: 12px;">
+        🔄 إعادة ضبط الجلسة (مسح الفرق والنقاط)
+      </button>
     </div>
-    
+
     <div class="scoreboard">
       <h3 style="margin:0 0 8px 0;">📊 نتائج الفرق المباشرة</h3>
       <div id="host-scoreboard-list"></div>
@@ -163,9 +161,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
 <script>
-  // ==========================================
-  // 1. الأسئلة الـ 5 (بدّلهم حسب موضوع العرض)
-  // ==========================================
   const QUESTIONS = [
     {
       q: "ما هو اسم الاعب رقم 05 في ريال مدريد؟",
@@ -194,9 +189,6 @@
     }
   ];
 
-  // ==========================================
-  // 2. إعدادات مشروعك Quiz ENa في Firebase
-  // ==========================================
   const firebaseConfig = {
     apiKey: "AIzaSyCtStC_E5Zyd6SF0LgAK5C41dQ2W5Dh5u0",
     authDomain: "quiz-ena.firebaseapp.com",
@@ -217,27 +209,44 @@
   let currentQIndex = 0;
   let hasAnsweredThisQ = false;
 
+  const HOST_PIN = "ENA2027";
+  const PIN_KEY = "quizena_host_auth";
 
-        function startAsHost() {
-  document.getElementById("setup-screen").classList.add("hidden");
-  document.getElementById("host-screen").classList.remove("hidden");
+  function openHostWithPin(onSuccess) {
+    if (sessionStorage.getItem(PIN_KEY) === "1") {
+      onSuccess();
+      return;
+    }
 
-  currentQIndex = 0;
-  gameRef.set({
-    questionIndex: 0,
-    status: "waiting",
-    timeLeft: 30,
-    startedAt: 0,
-    answers: {},
-    scores: {}
-  });
-}
+    const pin = prompt("رمز المضيف (PIN):");
+    if (pin === null) return;
 
+    if (pin.trim() !== HOST_PIN) {
+      alert("رمز خاطئ");
+      return;
+    }
 
+    sessionStorage.setItem(PIN_KEY, "1");
+    onSuccess();
+  }
 
-  
+  function logoutHostPin() {
+    sessionStorage.removeItem(PIN_KEY);
+  }
 
-  
+  function startAsHost() {
+    document.getElementById("setup-screen").classList.add("hidden");
+    document.getElementById("host-screen").classList.remove("hidden");
+
+    currentQIndex = 0;
+    gameRef.set({
+      questionIndex: 0,
+      status: "waiting",
+      timeLeft: 30,
+      startedAt: 0,
+      answers: {},
+      scores: {}
+    });
 
     renderHostQuestion();
 
@@ -264,79 +273,64 @@
     });
   }
 
+  function hostStartQuestion() {
+    clearInterval(hostTimerInterval);
+    let timeLeft = 30;
+    const startedAt = Date.now();
 
-         function hostStartQuestion() {
-  clearInterval(hostTimerInterval);
-  let timeLeft = 30;
-  const startedAt = Date.now();
-
-  gameRef.update({
-    questionIndex: currentQIndex,
-    status: "active",
-    timeLeft: timeLeft,
-    startedAt: startedAt,
-    answers: {}
-  });
-
-  document.getElementById("host-timer").textContent = timeLeft;
-  hostTimerInterval = setInterval(() => {
-    timeLeft--;
-    document.getElementById("host-timer").textContent = timeLeft;
-    gameRef.update({ timeLeft });
-
-    if (timeLeft <= 0) {
-      clearInterval(hostTimerInterval);
-      revealAnswers();
-    }
-  }, 1000);
-}
-
-
-
-
-  function revealAnswers() {
-  gameRef.once("value", (snap) => {
-    const data = snap.val() || {};
-    const answers = data.answers || {};
-    const scores = data.scores || {};
-    const correctIdx = QUESTIONS[currentQIndex].correct;
-    const totalMs = 30000;
-    const startedAt = data.startedAt || Date.now();
-
-    Object.keys(answers).forEach((team) => {
-      const ans = answers[team];
-      const chosen = (typeof ans === "object" && ans !== null) ? ans.option : ans;
-      const answeredAt = (typeof ans === "object" && ans !== null && ans.answeredAt)
-        ? ans.answeredAt
-        : startedAt + totalMs;
-
-      if (chosen === correctIdx) {
-        const elapsed = Math.max(0, Math.min(totalMs, answeredAt - startedAt));
-        const speedRatio = 1 - (elapsed / totalMs);
-        const points = 10 + Math.round(speedRatio * 10);
-        scores[team] = (scores[team] || 0) + points;
-      } else if (scores[team] === undefined) {
-        scores[team] = 0;
-      }
+    gameRef.update({
+      questionIndex: currentQIndex,
+      status: "active",
+      timeLeft: timeLeft,
+      startedAt: startedAt,
+      answers: {}
     });
 
-    gameRef.update({ status: "revealed", scores });
+    document.getElementById("host-timer").textContent = timeLeft;
+    hostTimerInterval = setInterval(() => {
+      timeLeft--;
+      document.getElementById("host-timer").textContent = timeLeft;
+      gameRef.update({ timeLeft });
 
-    const optEls = document.getElementById("host-options").children;
-    if (optEls[correctIdx]) optEls[correctIdx].classList.add("correct");
-  });
-}
+      if (timeLeft <= 0) {
+        clearInterval(hostTimerInterval);
+        revealAnswers();
+      }
+    }, 1000);
+  }
 
-  
+  function revealAnswers() {
+    gameRef.once("value", (snap) => {
+      const data = snap.val() || {};
+      const answers = data.answers || {};
+      const scores = data.scores || {};
+      const correctIdx = QUESTIONS[currentQIndex].correct;
+      const totalMs = 30000;
+      const startedAt = data.startedAt || Date.now();
 
+      Object.keys(answers).forEach((team) => {
+        const ans = answers[team];
+        const chosen = (typeof ans === "object" && ans !== null) ? ans.option : ans;
+        const answeredAt = (typeof ans === "object" && ans !== null && ans.answeredAt)
+          ? ans.answeredAt
+          : startedAt + totalMs;
 
+        if (chosen === correctIdx) {
+          const elapsed = Math.max(0, Math.min(totalMs, answeredAt - startedAt));
+          const speedRatio = 1 - (elapsed / totalMs);
+          const points = 10 + Math.round(speedRatio * 10);
+          scores[team] = (scores[team] || 0) + points;
+        } else if (scores[team] === undefined) {
+          scores[team] = 0;
+        }
+      });
 
-  
+      gameRef.update({ status: "revealed", scores });
 
-
-
-  
-  
+      const optEls = document.getElementById("host-options").children;
+      if (optEls[correctIdx]) optEls[correctIdx].classList.add("correct");
+    });
+  }
 
   function hostNextQuestion() {
     clearInterval(hostTimerInterval);
@@ -347,6 +341,7 @@
         questionIndex: currentQIndex,
         status: "waiting",
         timeLeft: 30,
+        startedAt: 0,
         answers: {}
       });
     } else {
@@ -407,9 +402,10 @@
       } else if (data.status === "revealed") {
         document.getElementById("player-status").textContent = "انتهى الوقت";
         const myAns = data.answers ? data.answers[myTeam] : undefined;
+        const chosen = (typeof myAns === "object" && myAns !== null) ? myAns.option : myAns;
         const fb = document.getElementById("player-feedback");
-        if (myAns === qObj.correct) {
-          fb.textContent = "✅ إجابة صحيحة! +10 نقاط";
+        if (chosen === qObj.correct) {
+          fb.textContent = "✅ إجابة صحيحة! تم احتساب النقاط مع بونص السرعة";
           fb.style.color = "#22c55e";
         } else {
           fb.textContent = "❌ إجابة خاطئة أو ما لحّقتش";
@@ -418,47 +414,19 @@
       }
     });
   }
+
   function resetGame() {
-  if (!confirm("متأكد تحب تمسح كل الفرق والنقاط وتبدأ من الصفر؟")) return;
+    if (!confirm("متأكد تحب تمسح كل الفرق والنقاط وتبدأ من الصفر؟")) return;
 
-  // ملاحظة: بدّل المسار (quiz) كان في كودك اسمو حاجة أخرى مثل rooms أو state
-  firebase.database().ref('/').remove()
-    .then(() => {
-      alert("✅ تم مسح الجلسة بنجاح، اللعبة رجعت من الصفر.");
-      location.reload();
-    })
-    .catch((error) => {
-      alert("❌ صار خطأ: " + error.message);
-    });
-}
-
-const HOST_PIN = "ENA2027";
-const PIN_KEY = "quizena_host_auth";
-
-function openHostWithPin(onSuccess) {
-  if (sessionStorage.getItem(PIN_KEY) === "1") {
-    onSuccess();
-    return;
+    gameRef.remove()
+      .then(() => {
+        alert("✅ تم مسح الجلسة بنجاح، اللعبة رجعت من الصفر.");
+        location.reload();
+      })
+      .catch((error) => {
+        alert("❌ صار خطأ: " + error.message);
+      });
   }
-
-  const pin = prompt("رمز المضيف (PIN):");
-  if (pin === null) return;
-
-  if (pin.trim() !== HOST_PIN) {
-    alert("رمز خاطئ");
-    return;
-  }
-
-  sessionStorage.setItem(PIN_KEY, "1");
-  onSuccess();
-}
-
-function logoutHostPin() {
-  sessionStorage.removeItem(PIN_KEY);
-}
-
-
-  
 
   function renderPlayerOptions(qObj) {
     const box = document.getElementById("player-options");
@@ -472,13 +440,11 @@ function logoutHostPin() {
         hasAnsweredThisQ = true;
         btn.classList.add("selected");
 
-gameRef.child("answers/" + myTeam).set({
-  option: idx,
-  answeredAt: Date.now()
-});
+        gameRef.child("answers/" + myTeam).set({
+          option: idx,
+          answeredAt: Date.now()
+        });
 
-        
-    
         document.getElementById("player-feedback").textContent = "تم إرسال إجابتك! انتظر النتيجة...";
         document.getElementById("player-feedback").style.color = "#38bdf8";
       };
