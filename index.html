@@ -130,8 +130,13 @@
     <div id="host-options"></div>
     <div style="display:flex; gap:10px; margin-top:12px;">
       <button class="btn btn-primary" id="host-start-btn" onclick="hostStartQuestion()">▶️ ابدأ السؤال (30 ثانية)</button>
-      <button class="btn btn-option" style="text-align:center;" onclick="hostNextQuestion()">⏭️ السؤال التالي</button>
+      
+    <button class="btn btn-option" style="text-align:center;" onclick="hostNextQuestion()">⏭️ السؤال التالي</button>
+   <button class="btn" id="btn-reset" onclick="resetGame()" style="background: #ef4444; color: #fff; margin-top: 12px;">
+  🔄 إعادة ضبط الجلسة (مسح الفرق والنقاط)
+   </button>
     </div>
+    
     <div class="scoreboard">
       <h3 style="margin:0 0 8px 0;">📊 نتائج الفرق المباشرة</h3>
       <div id="host-scoreboard-list"></div>
@@ -373,6 +378,20 @@
       }
     });
   }
+  function resetGame() {
+  if (!confirm("متأكد تحب تمسح كل الفرق والنقاط وتبدأ من الصفر؟")) return;
+
+  // ملاحظة: بدّل المسار (quiz) كان في كودك اسمو حاجة أخرى مثل rooms أو state
+  firebase.database().ref('/').remove()
+    .then(() => {
+      alert("✅ تم مسح الجلسة بنجاح، اللعبة رجعت من الصفر.");
+      location.reload();
+    })
+    .catch((error) => {
+      alert("❌ صار خطأ: " + error.message);
+    });
+}
+
 
   function renderPlayerOptions(qObj) {
     const box = document.getElementById("player-options");
