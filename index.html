@@ -11,42 +11,57 @@
       --accent: #38bdf8;
       --green: #22c55e;
       --red: #ef4444;
+      --gold: #facc15;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #172554, var(--bg) 60%);
       color: var(--text);
       display: flex;
       justify-content: center;
       min-height: 100vh;
       padding: 16px;
+      overflow-x: hidden;
+    }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
     }
     .container {
       width: 100%;
-      max-width: 720px;
-      background: var(--card);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      max-width: 760px;
+      background: rgba(30, 41, 59, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+      position: relative;
+      z-index: 1;
     }
-    h1, h2 { margin-top: 0; text-align: center; }
+    h1, h2, h3 { margin-top: 0; text-align: center; }
     .hidden { display: none !important; }
     .btn {
       width: 100%;
-      padding: 14px;
-      margin: 8px 0;
+      padding: 13px 16px;
+      margin: 6px 0;
       border: none;
       border-radius: 12px;
-      font-size: 1.05rem;
-      font-weight: bold;
+      font-size: 1rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.2s;
+      transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-primary { background: linear-gradient(135deg, #38bdf8, #0ea5e9); color: #0f172a; }
+    .btn-success { background: linear-gradient(135deg, #22c55e, #16a34a); color: #052e16; }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
     .btn-option {
       background: #334155;
       color: var(--text);
@@ -54,8 +69,8 @@
       border: 2px solid transparent;
     }
     .btn-option.selected { border-color: var(--accent); background: #0c4a6e; }
-    .btn-option.correct { background: var(--green); color: #052e16; }
-    .btn-option.wrong { background: var(--red); color: #fff; }
+    .btn-option.correct { border-color: #86efac; background: #166534; color: #f0fdf4; }
+    .btn-option.wrong { border-color: #fca5a5; background: #991b1b; color: #fef2f2; }
     input[type="text"] {
       width: 100%;
       padding: 14px;
@@ -64,46 +79,143 @@
       background: #0f172a;
       color: var(--text);
       font-size: 1rem;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+    }
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 14px;
+      margin: 14px 0 18px;
+    }
+    .qr-box img {
+      width: 156px;
+      height: 156px;
+      border-radius: 12px;
+      background: #fff;
+      padding: 8px;
+    }
+    .qr-link {
+      font-size: 0.82rem;
+      color: var(--accent);
+      word-break: break-all;
+      text-align: center;
     }
     .timer-box {
-      font-size: 2rem;
-      font-weight: 800;
+      font-size: 2.1rem;
+      font-weight: 900;
       text-align: center;
       color: var(--accent);
-      margin: 12px 0;
+      margin: 10px 0 6px;
       padding: 8px;
-      border-radius: 12px;
+      border-radius: 14px;
       background: #0f172a;
     }
+    .timer-box.danger {
+      color: #fca5a5;
+      border: 1px solid var(--red);
+      animation: pulseRed 0.7s infinite alternate;
+    }
+    @keyframes pulseRed {
+      from { transform: scale(1); box-shadow: 0 0 0 rgba(239, 68, 68, 0); }
+      to { transform: scale(1.02); box-shadow: 0 0 18px rgba(239, 68, 68, 0.45); }
+    }
+    .time-progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 1px solid #334155;
+    }
+    .time-progress-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #22c55e, #38bdf8);
+      transition: width 0.35s linear, background 0.3s ease;
+    }
+    .time-progress-bar.danger { background: linear-gradient(90deg, #f97316, #ef4444); }
     .question-text {
       font-size: 1.3rem;
-      line-height: 1.5;
-      margin: 14px 0;
+      line-height: 1.55;
+      margin: 12px 0 16px;
       text-align: center;
+      font-weight: 700;
     }
+    .option-bar-card {
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    .option-bar-card.correct { border-color: var(--green); }
+    .option-bar-fill {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      background: rgba(56, 189, 248, 0.16);
+      z-index: 0;
+      transition: width 0.45s ease;
+    }
+    .option-bar-card.correct .option-bar-fill { background: rgba(34, 197, 94, 0.28); }
+    .option-bar-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+    .leader-alert {
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.18), rgba(56, 189, 248, 0.18));
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      color: #fef08a;
+      padding: 10px 14px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .host-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .host-actions .btn { margin: 0; }
     .scoreboard {
       margin-top: 16px;
       background: #0f172a;
       border-radius: 12px;
       padding: 12px;
+      border: 1px solid #334155;
     }
     .score-row {
       display: flex;
       justify-content: space-between;
-      padding: 8px 6px;
+      padding: 9px 8px;
       border-bottom: 1px solid #1e293b;
-      font-size: 1.05rem;
+      font-size: 1.03rem;
     }
     .score-row:last-child { border-bottom: none; }
     .badge {
       display: inline-block;
       background: #334155;
-      color: var(--muted);
-      padding: 4px 10px;
+      color: var(--text);
+      padding: 5px 12px;
       border-radius: 999px;
       font-size: 0.85rem;
-      margin-bottom: 10px;
+      margin: 0 4px 8px;
+      font-weight: 700;
     }
     .podium {
       display: flex;
@@ -115,26 +227,41 @@
     .podium-step {
       flex: 1;
       background: #0f172a;
-      border-radius: 12px 12px 0 0;
-      padding: 12px 8px;
+      border-radius: 14px 14px 0 0;
+      padding: 14px 8px;
       text-align: center;
       border: 1px solid #334155;
     }
-    .podium-step.first { min-height: 145px; border-color: #facc15; }
-    .podium-step.second { min-height: 115px; border-color: #cbd5e1; }
-    .podium-step.third { min-height: 95px; border-color: #d97706; }
-    .podium-medal { font-size: 1.8rem; }
+    .podium-step.first {
+      min-height: 160px;
+      border-color: var(--gold);
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.28);
+    }
+    .podium-step.second { min-height: 125px; border-color: #cbd5e1; }
+    .podium-step.third { min-height: 102px; border-color: #d97706; }
+    .podium-medal { font-size: 2rem; }
     .podium-name { font-weight: 800; margin-top: 6px; word-break: break-word; }
-    .podium-score { color: var(--accent); font-size: 0.95rem; margin-top: 4px; }
+    .podium-score { color: var(--accent); font-size: 0.96rem; margin-top: 4px; font-weight: 700; }
+    @media (max-width: 560px) {
+      .host-actions { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
+<canvas id="confetti-canvas"></canvas>
 
 <div class="container">
   <!-- 1. شاشة البداية -->
   <div id="setup-screen">
     <h1>🏆 مسابقة الفرق</h1>
-    <p style="text-align:center; color:var(--muted);">5 أسئلة • 30 ثانية لكل سؤال</p>
+    <p style="text-align:center; color:var(--muted);">5 أسئلة • 30 ثانية لكل سؤال • بونص سرعة</p>
+
+    <div class="qr-box">
+      <div style="font-weight:800; font-size:0.95rem;">📲 امسح للدخول السريع من هاتف الفريق</div>
+      <img id="qr-img" alt="QR Code QuizENA" />
+      <div class="qr-link" id="qr-url-text"></div>
+    </div>
+
     <button class="btn btn-primary" onclick="openHostWithPin(startAsHost)">🖥️ أنا المضيف (شاشة العرض / السبورة)</button>
 
     <hr style="border-color:#334155; margin:20px 0;">
@@ -142,21 +269,30 @@
     <button class="btn btn-option" style="text-align:center;" onclick="joinAsPlayer()">📱 دخول كفريق للإجابة</button>
   </div>
 
-  <!-- 2. شاشة المضيف (تليفونك المعروض على السبورة) -->
+  <!-- 2. شاشة المضيف -->
   <div id="host-screen" class="hidden">
     <div style="text-align:center;">
       <span class="badge" id="host-progress">سؤال 1 / 5</span>
+      <span class="badge" id="host-answered-count">جاوبوا: 0 / 0</span>
     </div>
+
+    <div id="leader-alert" class="leader-alert hidden"></div>
+
     <div class="timer-box" id="host-timer">30</div>
+    <div class="time-progress-wrap">
+      <div class="time-progress-bar" id="host-progress-bar"></div>
+    </div>
+
     <div class="question-text" id="host-question"></div>
     <div id="host-options"></div>
-    <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+
+    <div class="host-actions">
       <button class="btn btn-primary" id="host-start-btn" onclick="hostStartQuestion()">▶️ ابدأ السؤال (30 ثانية)</button>
+      <button class="btn btn-success" id="host-reveal-btn" onclick="revealAnswers()">👁️ كشف الإجابة فوراً</button>
       <button class="btn btn-option" style="text-align:center;" onclick="hostNextQuestion()">⏭️ السؤال التالي</button>
       <button class="btn btn-option" id="btn-sound" style="text-align:center;" onclick="toggleSound()">🔊 الصوت: شغال</button>
-      <button class="btn" id="btn-reset" onclick="resetGame()" style="background: #ef4444; color: #fff; margin-top: 12px;">
-        🔄 إعادة ضبط الجلسة (مسح الفرق والنقاط)
-      </button>
+      <button class="btn btn-option" style="text-align:center;" onclick="logoutHostPin()">🔒 خروج من وضع المضيف</button>
+      <button class="btn btn-danger" id="btn-reset" onclick="resetGame()">🔄 إعادة ضبط الجلسة</button>
     </div>
 
     <div class="scoreboard">
@@ -165,24 +301,29 @@
     </div>
 
     <div id="host-podium-box" class="hidden">
-      <h3 style="text-align:center; margin:16px 0 6px;">🏆 منصة التتويج النهائية</h3>
+      <h3 style="text-align:center; margin:18px 0 6px;">🏆 منصة التتويج النهائية</h3>
       <div id="host-podium" class="podium"></div>
     </div>
   </div>
 
-  <!-- 3. شاشة اللاعب (تليفونات الزملاء) -->
+  <!-- 3. شاشة اللاعب -->
   <div id="player-screen" class="hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
       <span class="badge" id="player-team-label"></span>
       <span class="badge" id="player-status">في انتظار المضيف...</span>
     </div>
+
     <div class="timer-box" id="player-timer">--</div>
+    <div class="time-progress-wrap">
+      <div class="time-progress-bar" id="player-progress-bar"></div>
+    </div>
+
     <div class="question-text" id="player-question">انتظر بدء السؤال من شاشة العرض...</div>
     <div id="player-options"></div>
-    <p id="player-feedback" style="text-align:center; font-weight:bold; margin-top:12px;"></p>
+    <p id="player-feedback" style="text-align:center; font-weight:800; margin-top:12px;"></p>
 
     <div id="player-podium-box" class="hidden">
-      <h3 style="text-align:center; margin:16px 0 6px;">🏆 الترتيب النهائي</h3>
+      <h3 style="text-align:center; margin:18px 0 6px;">🏆 الترتيب النهائي</h3>
       <div id="player-podium" class="podium"></div>
     </div>
   </div>
@@ -195,8 +336,8 @@
 <script>
   const QUESTIONS = [
     {
-      q: "ما هو اسم الاعب رقم 05 في ريال مدريد؟",
-      options: ["أ) محمد سحيمي", "ب) كريستيانو رونالدو", "ج) زياد الجزيري", "د) جود بيلينجهام "],
+      q: "ما هو اسم اللاعب رقم 05 في ريال مدريد؟",
+      options: ["أ) محمد سحيمي", "ب) كريستيانو رونالدو", "ج) زياد الجزيري", "د) جود بيلينجهام"],
       correct: 1
     },
     {
@@ -236,14 +377,37 @@
   const db = firebase.database();
   const gameRef = db.ref("quiz_game");
 
+  const TOTAL_SECONDS = 30;
+  const HOST_PIN = "ENA2027";
+  const PIN_KEY = "quizena_host_auth";
+  const TEAM_KEY = "quizena_team_name";
+
   let myTeam = "";
   let hostTimerInterval = null;
   let currentQIndex = 0;
+  let currentStatus = "waiting";
   let hasAnsweredThisQ = false;
   let soundEnabled = true;
+  let lastLeader = "";
+  let confettiTriggered = false;
 
-  const HOST_PIN = "ENA2027";
-  const PIN_KEY = "quizena_host_auth";
+  (function initQR() {
+    const url = window.location.href;
+    const qrImg = document.getElementById("qr-img");
+    const qrText = document.getElementById("qr-url-text");
+    if (qrImg) {
+      qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(url);
+    }
+    if (qrText) qrText.textContent = url;
+
+    const savedTeam = sessionStorage.getItem(TEAM_KEY);
+    const input = document.getElementById("team-name-input");
+    if (savedTeam && input) input.value = savedTeam;
+  })();
+
+  function sanitizeTeamName(name) {
+    return name.trim().replace(/[.#$[\]/]/g, "-").slice(0, 32);
+  }
 
   function playSound(type) {
     if (!soundEnabled) return;
@@ -295,21 +459,36 @@
       onSuccess();
       return;
     }
-
     const pin = prompt("رمز المضيف (PIN):");
     if (pin === null) return;
-
     if (pin.trim() !== HOST_PIN) {
       alert("رمز خاطئ");
       return;
     }
-
     sessionStorage.setItem(PIN_KEY, "1");
     onSuccess();
   }
 
   function logoutHostPin() {
+    clearInterval(hostTimerInterval);
     sessionStorage.removeItem(PIN_KEY);
+    document.getElementById("host-screen").classList.add("hidden");
+    document.getElementById("setup-screen").classList.remove("hidden");
+  }
+
+  function updateTimerVisuals(boxId, barId, timeLeft) {
+    const safeTime = Math.max(0, Number(timeLeft) || 0);
+    const box = document.getElementById(boxId);
+    const bar = document.getElementById(barId);
+    if (box) {
+      box.textContent = safeTime;
+      box.classList.toggle("danger", safeTime > 0 && safeTime <= 5);
+    }
+    if (bar) {
+      const pct = Math.max(0, Math.min(100, (safeTime / TOTAL_SECONDS) * 100));
+      bar.style.width = pct + "%";
+      bar.classList.toggle("danger", safeTime > 0 && safeTime <= 5);
+    }
   }
 
   function startAsHost() {
@@ -317,48 +496,110 @@
     document.getElementById("host-screen").classList.remove("hidden");
 
     currentQIndex = 0;
+    currentStatus = "waiting";
+    lastLeader = "";
+    confettiTriggered = false;
+
     gameRef.set({
       questionIndex: 0,
       status: "waiting",
-      timeLeft: 30,
+      timeLeft: TOTAL_SECONDS,
       startedAt: 0,
+      scoredQuestionIndex: -1,
       answers: {},
       scores: {}
     });
 
-    renderHostQuestion();
+    renderHostQuestion(null, false);
 
     gameRef.on("value", (snap) => {
       const data = snap.val();
       if (!data) return;
+
+      currentQIndex = data.questionIndex || 0;
+      currentStatus = data.status || "waiting";
+
+      updateTimerVisuals("host-timer", "host-progress-bar", data.timeLeft);
       renderScoreboard(data.scores || {}, data.answers || {});
-      if (data.status === "finished") {
+      updateLeaderAlert(data.scores || {});
+
+      const showBars = currentStatus === "revealed" || currentStatus === "finished";
+      renderHostQuestion(data.answers || {}, showBars);
+
+      if (currentStatus === "finished") {
         renderPodium(data.scores || {}, "host-podium", "host-podium-box");
+        launchConfettiOnce();
       } else {
         document.getElementById("host-podium-box").classList.add("hidden");
       }
     });
   }
 
-  function renderHostQuestion() {
-    const qObj = QUESTIONS[currentQIndex];
+  function updateLeaderAlert(scores) {
+    const alertBox = document.getElementById("leader-alert");
+    if (!alertBox) return;
+    const sorted = Object.entries(scores || {}).sort((a, b) => (b[1] || 0) - (a[1] || 0));
+    if (!sorted.length || (sorted[0][1] || 0) === 0) {
+      alertBox.classList.add("hidden");
+      return;
+    }
+    const [topTeam, topScore] = sorted[0];
+    if (lastLeader && lastLeader !== topTeam) {
+      alertBox.textContent = `⚡ صدارة جديدة: ${topTeam} (${topScore} نقطة)`;
+      alertBox.classList.remove("hidden");
+    } else if (!alertBox.classList.contains("hidden")) {
+      alertBox.textContent = `👑 الصدارة: ${topTeam} (${topScore} نقطة)`;
+    }
+    lastLeader = topTeam;
+  }
+
+  function renderHostQuestion(answers, showBars) {
+    const qObj = QUESTIONS[currentQIndex] || QUESTIONS[0];
     document.getElementById("host-progress").textContent = `سؤال ${currentQIndex + 1} / ${QUESTIONS.length}`;
     document.getElementById("host-question").textContent = qObj.q;
-    document.getElementById("host-timer").textContent = "30";
 
+    const ansMap = answers || {};
+    const totalAns = Object.keys(ansMap).length;
     const optBox = document.getElementById("host-options");
     optBox.innerHTML = "";
-    qObj.options.forEach((opt) => {
-      const div = document.createElement("div");
-      div.className = "btn btn-option";
-      div.textContent = opt;
-      optBox.appendChild(div);
+
+    if (!showBars) {
+      qObj.options.forEach((opt) => {
+        const div = document.createElement("div");
+        div.className = "btn btn-option";
+        div.textContent = opt;
+        optBox.appendChild(div);
+      });
+      return;
+    }
+
+    const counts = new Array(qObj.options.length).fill(0);
+    Object.values(ansMap).forEach((ans) => {
+      const idx = (typeof ans === "object" && ans !== null) ? ans.option : ans;
+      if (typeof idx === "number" && counts[idx] !== undefined) counts[idx]++;
+    });
+
+    qObj.options.forEach((opt, idx) => {
+      const count = counts[idx];
+      const pct = totalAns > 0 ? Math.round((count / totalAns) * 100) : 0;
+      const isCorrect = idx === qObj.correct;
+
+      const card = document.createElement("div");
+      card.className = "option-bar-card" + (isCorrect ? " correct" : "");
+      card.innerHTML = `
+        <div class="option-bar-fill" style="width:${pct}%"></div>
+        <div class="option-bar-content">
+          <span>${isCorrect ? "✅ " : ""}${opt}</span>
+          <span>${pct}% (${count})</span>
+        </div>
+      `;
+      optBox.appendChild(card);
     });
   }
 
   function hostStartQuestion() {
     clearInterval(hostTimerInterval);
-    let timeLeft = 30;
+    let timeLeft = TOTAL_SECONDS;
     const startedAt = Date.now();
     playSound("start");
 
@@ -370,10 +611,10 @@
       answers: {}
     });
 
-    document.getElementById("host-timer").textContent = timeLeft;
+    updateTimerVisuals("host-timer", "host-progress-bar", timeLeft);
     hostTimerInterval = setInterval(() => {
       timeLeft--;
-      document.getElementById("host-timer").textContent = timeLeft;
+      updateTimerVisuals("host-timer", "host-progress-bar", timeLeft);
       gameRef.update({ timeLeft });
 
       if (timeLeft <= 0) {
@@ -384,13 +625,21 @@
   }
 
   function revealAnswers() {
+    clearInterval(hostTimerInterval);
     playSound("timeout");
+
     gameRef.once("value", (snap) => {
       const data = snap.val() || {};
+      const qIdx = data.questionIndex ?? currentQIndex;
+      if (data.scoredQuestionIndex === qIdx) {
+        gameRef.update({ status: "revealed" });
+        return;
+      }
+
       const answers = data.answers || {};
       const scores = data.scores || {};
-      const correctIdx = QUESTIONS[currentQIndex].correct;
-      const totalMs = 30000;
+      const correctIdx = QUESTIONS[qIdx].correct;
+      const totalMs = TOTAL_SECONDS * 1000;
       const startedAt = data.startedAt || Date.now();
 
       Object.keys(answers).forEach((team) => {
@@ -410,10 +659,11 @@
         }
       });
 
-      gameRef.update({ status: "revealed", scores });
-
-      const optEls = document.getElementById("host-options").children;
-      if (optEls[correctIdx]) optEls[correctIdx].classList.add("correct");
+      gameRef.update({
+        status: "revealed",
+        scoredQuestionIndex: qIdx,
+        scores
+      });
     });
   }
 
@@ -421,11 +671,10 @@
     clearInterval(hostTimerInterval);
     if (currentQIndex < QUESTIONS.length - 1) {
       currentQIndex++;
-      renderHostQuestion();
       gameRef.update({
         questionIndex: currentQIndex,
         status: "waiting",
-        timeLeft: 30,
+        timeLeft: TOTAL_SECONDS,
         startedAt: 0,
         answers: {}
       });
@@ -435,22 +684,32 @@
         const data = snap.val() || {};
         gameRef.update({ status: "finished" });
         renderPodium(data.scores || {}, "host-podium", "host-podium-box");
+        launchConfettiOnce();
       });
     }
   }
 
   function renderScoreboard(scores, answers) {
     const list = document.getElementById("host-scoreboard-list");
-    const teams = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
-    if (teams.length === 0 && Object.keys(answers).length === 0) {
+    const ansKeys = Object.keys(answers || {});
+    const scoreKeys = Object.keys(scores || {});
+    const allTeams = Array.from(new Set([...scoreKeys, ...ansKeys]));
+
+    const badge = document.getElementById("host-answered-count");
+    if (badge) badge.textContent = `جاوبوا: ${ansKeys.length} / ${allTeams.length}`;
+
+    const teams = scoreKeys.sort((a, b) => (scores[b] || 0) - (scores[a] || 0));
+    if (allTeams.length === 0) {
       list.innerHTML = "<div style='color:#94a3b8; text-align:center;'>في انتظار انضمام الفرق...</div>";
       return;
     }
-    const allTeams = Array.from(new Set([...teams, ...Object.keys(answers)]));
-    list.innerHTML = allTeams.map((t) => {
+
+    const ordered = Array.from(new Set([...teams, ...ansKeys]));
+    list.innerHTML = ordered.map((t, i) => {
       const answeredMark = answers[t] !== undefined ? "✅ جاوب" : "⏳";
+      const crown = i === 0 && (scores[t] || 0) > 0 ? "👑 " : "";
       return `<div class="score-row">
-                <span>${t} <small style="color:#94a3b8;">(${answeredMark})</small></span>
+                <span>${crown}${t} <small style="color:#94a3b8;">(${answeredMark})</small></span>
                 <strong>${scores[t] || 0} نقطة</strong>
               </div>`;
     }).join("");
@@ -491,9 +750,11 @@
   }
 
   function joinAsPlayer() {
-    const input = document.getElementById("team-name-input").value.trim();
-    if (!input) return alert("اكتب اسم فريقك الأول!");
-    myTeam = input;
+    const raw = document.getElementById("team-name-input").value;
+    const clean = sanitizeTeamName(raw);
+    if (!clean) return alert("اكتب اسم فريقك الأول!");
+    myTeam = clean;
+    sessionStorage.setItem(TEAM_KEY, myTeam);
 
     document.getElementById("setup-screen").classList.add("hidden");
     document.getElementById("player-screen").classList.remove("hidden");
@@ -503,15 +764,17 @@
 
     let lastQ = -1;
     let lastPlayedRevealQ = -1;
+
     gameRef.on("value", (snap) => {
       const data = snap.val();
       if (!data) return;
 
-      document.getElementById("player-timer").textContent = data.timeLeft;
-      const qObj = QUESTIONS[data.questionIndex];
+      const qIdx = data.questionIndex || 0;
+      const qObj = QUESTIONS[qIdx] || QUESTIONS[0];
+      updateTimerVisuals("player-timer", "player-progress-bar", data.timeLeft);
 
-      if (data.questionIndex !== lastQ) {
-        lastQ = data.questionIndex;
+      if (qIdx !== lastQ) {
+        lastQ = qIdx;
         hasAnsweredThisQ = false;
         document.getElementById("player-feedback").textContent = "";
       }
@@ -519,7 +782,7 @@
       if (data.status === "waiting") {
         document.getElementById("player-podium-box").classList.add("hidden");
         document.getElementById("player-status").textContent = "في انتظار بدء السؤال...";
-        document.getElementById("player-question").textContent = "استعد للسؤال رقم " + (data.questionIndex + 1);
+        document.getElementById("player-question").textContent = "استعد للسؤال رقم " + (qIdx + 1);
         document.getElementById("player-options").innerHTML = "";
       } else if (data.status === "active") {
         document.getElementById("player-podium-box").classList.add("hidden");
@@ -531,15 +794,18 @@
         const myAns = data.answers ? data.answers[myTeam] : undefined;
         const chosen = (typeof myAns === "object" && myAns !== null) ? myAns.option : myAns;
         const fb = document.getElementById("player-feedback");
+
+        renderPlayerRevealedOptions(qObj, chosen);
+
         if (chosen === qObj.correct) {
           fb.textContent = "✅ إجابة صحيحة! تم احتساب النقاط مع بونص السرعة";
           fb.style.color = "#22c55e";
-          if (lastPlayedRevealQ !== data.questionIndex) {
-            lastPlayedRevealQ = data.questionIndex;
+          if (lastPlayedRevealQ !== qIdx) {
+            lastPlayedRevealQ = qIdx;
             playSound("correct");
           }
         } else {
-          fb.textContent = "❌ إجابة خاطئة أو ما لحّقتش";
+          fb.textContent = "❌ إجابة خاطئة أو ما لحّقتش — الصحيحة: " + qObj.options[qObj.correct];
           fb.style.color = "#ef4444";
         }
       } else if (data.status === "finished") {
@@ -547,21 +813,9 @@
         document.getElementById("player-question").textContent = "شاهد منصة التتويج النهائية 🏆";
         document.getElementById("player-options").innerHTML = "";
         renderPodium(data.scores || {}, "player-podium", "player-podium-box");
+        launchConfettiOnce();
       }
     });
-  }
-
-  function resetGame() {
-    if (!confirm("متأكد تحب تمسح كل الفرق والنقاط وتبدأ من الصفر؟")) return;
-
-    gameRef.remove()
-      .then(() => {
-        alert("✅ تم مسح الجلسة بنجاح، اللعبة رجعت من الصفر.");
-        location.reload();
-      })
-      .catch((error) => {
-        alert("❌ صار خطأ: " + error.message);
-      });
   }
 
   function renderPlayerOptions(qObj) {
@@ -572,7 +826,7 @@
       btn.className = "btn btn-option";
       btn.textContent = opt;
       btn.onclick = () => {
-        if (hasAnsweredThisQ) return;
+        if (hasAnsweredThisQ || currentStatus !== "active") return;
         hasAnsweredThisQ = true;
         btn.classList.add("selected");
 
@@ -587,6 +841,77 @@
       box.appendChild(btn);
     });
   }
+
+  function renderPlayerRevealedOptions(qObj, chosen) {
+    const box = document.getElementById("player-options");
+    box.innerHTML = "";
+    qObj.options.forEach((opt, idx) => {
+      const div = document.createElement("div");
+      div.className = "btn btn-option";
+      if (idx === qObj.correct) div.classList.add("correct");
+      else if (idx === chosen) div.classList.add("wrong");
+      div.textContent = opt;
+      box.appendChild(div);
+    });
+  }
+
+  function resetGame() {
+    if (!confirm("متأكد تحب تمسح كل الفرق والنقاط وتبدأ من الصفر؟")) return;
+    clearInterval(hostTimerInterval);
+    gameRef.remove()
+      .then(() => {
+        alert("✅ تم مسح الجلسة بنجاح، اللعبة رجعت من الصفر.");
+        location.reload();
+      })
+      .catch((error) => {
+        alert("❌ صار خطأ: " + error.message);
+      });
+  }
+
+  function launchConfettiOnce() {
+    if (confettiTriggered) return;
+    confettiTriggered = true;
+
+    const canvas = document.getElementById("confetti-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const colors = ["#facc15", "#38bdf8", "#22c55e", "#f472b6", "#fb923c"];
+    const pieces = Array.from({ length: 110 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * -canvas.height,
+      w: 6 + Math.random() * 7,
+      h: 10 + Math.random() * 10,
+      vy: 2.5 + Math.random() * 4,
+      vx: -1.5 + Math.random() * 3,
+      rot: Math.random() * Math.PI * 2,
+      vRot: -0.08 + Math.random() * 0.16,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    }));
+
+    let frames = 0;
+    function tick() {
+      frames++;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      if (frames < 240) requestAnimationFrame(tick);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    tick();
+  }
 </script>
 </body>
 </html>
+
