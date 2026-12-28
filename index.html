@@ -217,18 +217,27 @@
   let currentQIndex = 0;
   let hasAnsweredThisQ = false;
 
-  function startAsHost() {
-    document.getElementById("setup-screen").classList.add("hidden");
-    document.getElementById("host-screen").classList.remove("hidden");
 
-    currentQIndex = 0;
-    gameRef.set({
-      questionIndex: 0,
-      status: "waiting",
-      timeLeft: 30,
-      answers: {},
-      scores: {}
-    });
+        function startAsHost() {
+  document.getElementById("setup-screen").classList.add("hidden");
+  document.getElementById("host-screen").classList.remove("hidden");
+
+  currentQIndex = 0;
+  gameRef.set({
+    questionIndex: 0,
+    status: "waiting",
+    timeLeft: 30,
+    startedAt: 0,
+    answers: {},
+    scores: {}
+  });
+}
+
+
+
+  
+
+  
 
     renderHostQuestion();
 
@@ -255,48 +264,56 @@
     });
   }
 
-  function hostStartQuestion() {
-    clearInterval(hostTimerInterval);
-    let timeLeft = 30;
-    gameRef.update({
-      questionIndex: currentQIndex,
-      status: "active",
-      timeLeft: timeLeft,
-      answers: {}
-    });
 
+         function hostStartQuestion() {
+  clearInterval(hostTimerInterval);
+  let timeLeft = 30;
+  const startedAt = Date.now();
+
+  gameRef.update({
+    questionIndex: currentQIndex,
+    status: "active",
+    timeLeft: timeLeft,
+    startedAt: startedAt,
+    answers: {}
+  });
+
+  document.getElementById("host-timer").textContent = timeLeft;
+  hostTimerInterval = setInterval(() => {
+    timeLeft--;
     document.getElementById("host-timer").textContent = timeLeft;
-    hostTimerInterval = setInterval(() => {
-      timeLeft--;
-      document.getElementById("host-timer").textContent = timeLeft;
-      gameRef.update({ timeLeft });
+    gameRef.update({ timeLeft });
 
-      if (timeLeft <= 0) {
-        clearInterval(hostTimerInterval);
-        revealAnswers();
-      }
-    }, 1000);
-  }
+    if (timeLeft <= 0) {
+      clearInterval(hostTimerInterval);
+      revealAnswers();
+    }
+  }, 1000);
+}
 
 
-function revealAnswers() {
+
+
+  function revealAnswers() {
   gameRef.once("value", (snap) => {
     const data = snap.val() || {};
     const answers = data.answers || {};
     const scores = data.scores || {};
     const correctIdx = QUESTIONS[currentQIndex].correct;
-    const totalMs = 30000; // 30 ثانية
+    const totalMs = 30000;
     const startedAt = data.startedAt || Date.now();
 
     Object.keys(answers).forEach((team) => {
       const ans = answers[team];
       const chosen = (typeof ans === "object" && ans !== null) ? ans.option : ans;
-      const answeredAt = (typeof ans === "object" && ans !== null && ans.answeredAt) ? ans.answeredAt : startedAt + totalMs;
+      const answeredAt = (typeof ans === "object" && ans !== null && ans.answeredAt)
+        ? ans.answeredAt
+        : startedAt + totalMs;
 
       if (chosen === correctIdx) {
         const elapsed = Math.max(0, Math.min(totalMs, answeredAt - startedAt));
-        const speedRatio = 1 - (elapsed / totalMs); // من 0 (بطيء) إلى 1 (سريع جداً)
-        const points = 10 + Math.round(speedRatio * 10); // من 10 إلى 20 نقطة (بدّل الأرقام كيما تحب)
+        const speedRatio = 1 - (elapsed / totalMs);
+        const points = 10 + Math.round(speedRatio * 10);
         scores[team] = (scores[team] || 0) + points;
       } else if (scores[team] === undefined) {
         scores[team] = 0;
@@ -309,6 +326,9 @@ function revealAnswers() {
     if (optEls[correctIdx]) optEls[correctIdx].classList.add("correct");
   });
 }
+
+  
+
 
 
   
@@ -451,7 +471,14 @@ function logoutHostPin() {
         if (hasAnsweredThisQ) return;
         hasAnsweredThisQ = true;
         btn.classList.add("selected");
-        gameRef.child("answers/" + myTeam).set(idx);
+
+gameRef.child("answers/" + myTeam).set({
+  option: idx,
+  answeredAt: Date.now()
+});
+
+        
+    
         document.getElementById("player-feedback").textContent = "تم إرسال إجابتك! انتظر النتيجة...";
         document.getElementById("player-feedback").style.color = "#38bdf8";
       };
