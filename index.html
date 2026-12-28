@@ -114,7 +114,9 @@
   <div id="setup-screen">
     <h1>🏆 مسابقة الفرق</h1>
     <p style="text-align:center; color:var(--muted);">5 أسئلة • 30 ثانية لكل سؤال</p>
-    <button class="btn btn-primary" onclick="startAsHost()">🖥️ أنا المضيف (شاشة العرض / السبورة)</button>
+    <button class="btn btn-primary" onclick="openHostWithPin(startAsHost)">🖥️ أنا المضيف (شاشة العرض / السبورة)</button>
+
+
     <hr style="border-color:#334155; margin:20px 0;">
     <input type="text" id="team-name-input" placeholder="اكتب اسم فريقك (مثال: الفريق 1)" />
     <button class="btn btn-option" style="text-align:center;" onclick="joinAsPlayer()">📱 دخول كفريق للإجابة</button>
@@ -392,6 +394,33 @@
     });
 }
 
+const HOST_PIN = "ENA2027";
+const PIN_KEY = "quizena_host_auth";
+
+function openHostWithPin(onSuccess) {
+  if (sessionStorage.getItem(PIN_KEY) === "1") {
+    onSuccess();
+    return;
+  }
+
+  const pin = prompt("رمز المضيف (PIN):");
+  if (pin === null) return;
+
+  if (pin.trim() !== HOST_PIN) {
+    alert("رمز خاطئ");
+    return;
+  }
+
+  sessionStorage.setItem(PIN_KEY, "1");
+  onSuccess();
+}
+
+function logoutHostPin() {
+  sessionStorage.removeItem(PIN_KEY);
+}
+
+
+  
 
   function renderPlayerOptions(qObj) {
     const box = document.getElementById("player-options");
