@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -6,20 +7,24 @@
   <title>مسابقة الفرق التفاعلية - ENA</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --accent: #dc2626;
-      --accent-soft: #f87171;
-      --green: #22c55e;
-      --red: #ef4444;
-      --gold: #facc15;
-      --text: #f8fafc;
-      --muted: #cbd5e1;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --soft: #f8fafc;
+      --border: #e2e8f0;
+      --accent: #b91c1c;
+      --accent-bright: #dc2626;
+      --accent-tint: #fef2f2;
+      --green: #16a34a;
+      --red: #dc2626;
+      --gold: #d97706;
+      --gold-tint: #fffbeb;
+      --text: #0f172a;
+      --muted: #475569;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      background: radial-gradient(circle at top, #450a0a, var(--bg) 62%);
+      background: radial-gradient(circle at top, #fee2e2 0%, var(--bg) 52%, #eef2f7 100%);
       color: var(--text);
       display: flex;
       justify-content: center;
@@ -38,11 +43,12 @@
     .container {
       width: 100%;
       max-width: 760px;
-      background: rgba(24, 24, 34, 0.96);
-      border: 1px solid rgba(220, 38, 38, 0.35);
+      background: var(--surface);
+      border: 1px solid rgba(185, 28, 28, 0.18);
+      border-top: 5px solid var(--accent);
       border-radius: 20px;
-      padding: 22px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
+      padding: 24px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.1);
       position: relative;
       z-index: 1;
     }
@@ -53,17 +59,17 @@
     }
     .brand-logo-card {
       background: #ffffff;
-      padding: 8px 16px;
+      padding: 8px 18px;
       border-radius: 14px;
-      border: 2px solid rgba(220, 38, 38, 0.45);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
     }
     .brand-logo-card img {
       height: 58px;
       width: auto;
       display: block;
     }
-    h1, h2, h3 { margin-top: 0; text-align: center; }
+    h1, h2, h3 { margin-top: 0; text-align: center; color: var(--text); }
     .hidden { display: none !important; }
     .btn {
       width: 100%;
@@ -74,47 +80,71 @@
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary {
-      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent));
       color: #ffffff;
-      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35);
+      box-shadow: 0 6px 16px rgba(185, 28, 28, 0.24);
     }
-    .btn-success { background: linear-gradient(135deg, #22c55e, #15803d); color: #052e16; }
-    .btn-danger { background: linear-gradient(135deg, #991b1b, #7f1d1d); color: #fff; }
+    .btn-success {
+      background: linear-gradient(135deg, #22c55e, var(--green));
+      color: #ffffff;
+      box-shadow: 0 5px 14px rgba(22, 163, 74, 0.2);
+    }
+    .btn-danger {
+      background: var(--accent-tint);
+      color: var(--accent);
+      border: 1.5px solid rgba(185, 28, 28, 0.35);
+    }
     .btn-option {
-      background: #272736;
+      background: var(--soft);
       color: var(--text);
       text-align: right;
-      border: 2px solid #3f3f54;
+      border: 2px solid var(--border);
     }
-    .btn-option:hover { border-color: rgba(239, 68, 68, 0.65); }
-    .btn-option.selected { border-color: var(--gold); background: #451a03; }
-    .btn-option.correct { border-color: #86efac; background: #166534; color: #f0fdf4; }
-    .btn-option.wrong { border-color: #fca5a5; background: #991b1b; color: #fef2f2; }
+    .btn-option:hover {
+      border-color: rgba(185, 28, 28, 0.45);
+      background: var(--accent-tint);
+    }
+    .btn-option.selected {
+      border-color: var(--gold);
+      background: var(--gold-tint);
+      color: #78350f;
+    }
+    .btn-option.correct {
+      border-color: var(--green);
+      background: #dcfce7;
+      color: #14532d;
+    }
+    .btn-option.wrong {
+      border-color: var(--red);
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
     input[type="text"] {
       width: 100%;
       padding: 14px;
       border-radius: 12px;
-      border: 1px solid #52526b;
-      background: #11111a;
+      border: 1.5px solid var(--border);
+      background: var(--soft);
       color: var(--text);
       font-size: 1rem;
       margin-bottom: 10px;
     }
     input[type="text"]:focus {
       outline: none;
-      border-color: var(--accent-soft);
+      border-color: var(--accent);
+      background: #ffffff;
     }
     .qr-box {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      background: #11111a;
-      border: 1px solid rgba(220, 38, 38, 0.35);
+      background: var(--soft);
+      border: 1.5px solid var(--border);
       border-radius: 16px;
       padding: 14px;
       margin: 14px 0 18px;
@@ -123,14 +153,16 @@
       width: 156px;
       height: 156px;
       border-radius: 12px;
-      background: #fff;
+      background: #ffffff;
+      border: 1px solid var(--border);
       padding: 8px;
     }
     .qr-link {
       font-size: 0.82rem;
-      color: var(--accent-soft);
+      color: var(--accent);
       word-break: break-all;
       text-align: center;
+      font-weight: 600;
     }
     .timer-box {
       font-size: 2.1rem;
@@ -140,60 +172,76 @@
       margin: 10px 0 6px;
       padding: 8px;
       border-radius: 14px;
-      background: #11111a;
-      border: 1px solid rgba(250, 204, 21, 0.25);
+      background: var(--gold-tint);
+      border: 1.5px solid rgba(217, 119, 6, 0.3);
     }
     .timer-box.danger {
-      color: #fca5a5;
-      border: 1px solid var(--red);
+      color: var(--accent);
+      background: var(--accent-tint);
+      border: 1.5px solid var(--accent);
       animation: pulseRed 0.7s infinite alternate;
     }
     @keyframes pulseRed {
-      from { transform: scale(1); box-shadow: 0 0 0 rgba(239, 68, 68, 0); }
-      to { transform: scale(1.02); box-shadow: 0 0 18px rgba(239, 68, 68, 0.45); }
+      from { transform: scale(1); box-shadow: 0 0 0 rgba(220, 38, 38, 0); }
+      to { transform: scale(1.02); box-shadow: 0 0 16px rgba(220, 38, 38, 0.25); }
     }
     .time-progress-wrap {
       width: 100%;
       height: 10px;
-      background: #11111a;
+      background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
       margin-bottom: 14px;
-      border: 1px solid #3f3f54;
     }
     .time-progress-bar {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #facc15, #ef4444);
+      background: linear-gradient(90deg, var(--gold), var(--accent-bright));
       transition: width 0.35s linear, background 0.3s ease;
     }
-    .time-progress-bar.danger { background: linear-gradient(90deg, #dc2626, #7f1d1d); }
+    .time-progress-bar.danger { background: linear-gradient(90deg, var(--accent-bright), #7f1d1d); }
     .question-text {
       font-size: 1.3rem;
       line-height: 1.55;
       margin: 12px 0 16px;
       text-align: center;
-      font-weight: 700;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .explanation-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      color: #14532d;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      text-align: right;
+      font-weight: 600;
     }
     .option-bar-card {
-      background: #11111a;
-      border: 2px solid #3f3f54;
+      background: var(--soft);
+      border: 2px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
       margin-bottom: 8px;
       position: relative;
       overflow: hidden;
     }
-    .option-bar-card.correct { border-color: var(--green); }
+    .option-bar-card.correct {
+      border-color: var(--green);
+      background: #f0fdf4;
+    }
     .option-bar-fill {
       position: absolute;
       inset-block: 0;
       inset-inline-start: 0;
-      background: rgba(239, 68, 68, 0.22);
+      background: rgba(185, 28, 28, 0.12);
       z-index: 0;
       transition: width 0.45s ease;
     }
-    .option-bar-card.correct .option-bar-fill { background: rgba(34, 197, 94, 0.28); }
+    .option-bar-card.correct .option-bar-fill { background: rgba(22, 163, 74, 0.18); }
     .option-bar-content {
       position: relative;
       z-index: 1;
@@ -202,11 +250,12 @@
       align-items: center;
       gap: 10px;
       font-weight: 700;
+      color: var(--text);
     }
     .leader-alert {
-      background: linear-gradient(90deg, rgba(250, 204, 21, 0.18), rgba(220, 38, 38, 0.22));
-      border: 1px solid rgba(250, 204, 21, 0.55);
-      color: #fef08a;
+      background: var(--gold-tint);
+      border: 1.5px solid rgba(217, 119, 6, 0.45);
+      color: #92400e;
       padding: 10px 14px;
       border-radius: 12px;
       text-align: center;
@@ -222,24 +271,24 @@
     .host-actions .btn { margin: 0; }
     .scoreboard {
       margin-top: 16px;
-      background: #11111a;
+      background: var(--soft);
       border-radius: 12px;
       padding: 12px;
-      border: 1px solid #3f3f54;
+      border: 1.5px solid var(--border);
     }
     .score-row {
       display: flex;
       justify-content: space-between;
       padding: 9px 8px;
-      border-bottom: 1px solid #272736;
+      border-bottom: 1px solid var(--border);
       font-size: 1.03rem;
     }
     .score-row:last-child { border-bottom: none; }
     .badge {
       display: inline-block;
-      background: #272736;
-      color: var(--text);
-      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: var(--accent-tint);
+      color: var(--accent);
+      border: 1px solid rgba(185, 28, 28, 0.25);
       padding: 5px 12px;
       border-radius: 999px;
       font-size: 0.85rem;
@@ -255,22 +304,23 @@
     }
     .podium-step {
       flex: 1;
-      background: #11111a;
+      background: var(--soft);
       border-radius: 14px 14px 0 0;
       padding: 14px 8px;
       text-align: center;
-      border: 1px solid #3f3f54;
+      border: 1.5px solid var(--border);
     }
     .podium-step.first {
       min-height: 160px;
+      background: var(--gold-tint);
       border-color: var(--gold);
-      box-shadow: 0 0 24px rgba(250, 204, 21, 0.28);
+      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.16);
     }
-    .podium-step.second { min-height: 125px; border-color: #cbd5e1; }
-    .podium-step.third { min-height: 102px; border-color: #dc2626; }
+    .podium-step.second { min-height: 125px; border-color: #94a3b8; }
+    .podium-step.third { min-height: 102px; border-color: rgba(185, 28, 28, 0.45); }
     .podium-medal { font-size: 2rem; }
-    .podium-name { font-weight: 800; margin-top: 6px; word-break: break-word; }
-    .podium-score { color: var(--gold); font-size: 0.96rem; margin-top: 4px; font-weight: 700; }
+    .podium-name { font-weight: 800; margin-top: 6px; word-break: break-word; color: var(--text); }
+    .podium-score { color: var(--accent); font-size: 0.96rem; margin-top: 4px; font-weight: 800; }
     @media (max-width: 560px) {
       .host-actions { grid-template-columns: 1fr; }
     }
@@ -293,17 +343,17 @@
   <!-- 1. شاشة البداية -->
   <div id="setup-screen">
     <h1>🏆 مسابقة الفرق</h1>
-    <p style="text-align:center; color:var(--muted);">5 أسئلة • 30 ثانية لكل سؤال • بونص سرعة</p>
+    <p style="text-align:center; color:var(--muted); font-weight:600;">6 أسئلة • 30 ثانية لكل سؤال • بونص سرعة</p>
 
     <div class="qr-box">
-      <div style="font-weight:800; font-size:0.95rem;">📲 امسح للدخول السريع من هاتف الفريق</div>
+      <div style="font-weight:800; font-size:0.95rem; color:var(--text);">📲 امسح للدخول السريع من هاتف الفريق</div>
       <img id="qr-img" alt="QR Code QuizENA" />
       <div class="qr-link" id="qr-url-text"></div>
     </div>
 
     <button class="btn btn-primary" onclick="openHostWithPin(startAsHost)">🖥️ أنا المضيف (شاشة العرض / السبورة)</button>
 
-    <hr style="border-color:#3f3f54; margin:20px 0;">
+    <hr style="border:none; border-top:1px solid var(--border); margin:20px 0;">
     <input type="text" id="team-name-input" placeholder="اكتب اسم فريقك (مثال: الفريق 1)" />
     <button class="btn btn-option" style="text-align:center;" onclick="joinAsPlayer()">📱 دخول كفريق للإجابة</button>
   </div>
@@ -311,7 +361,7 @@
   <!-- 2. شاشة المضيف -->
   <div id="host-screen" class="hidden">
     <div style="text-align:center;">
-      <span class="badge" id="host-progress">سؤال 1 / 5</span>
+      <span class="badge" id="host-progress">سؤال 1 / 6</span>
       <span class="badge" id="host-answered-count">جاوبوا: 0 / 0</span>
     </div>
 
@@ -324,6 +374,7 @@
 
     <div class="question-text" id="host-question"></div>
     <div id="host-options"></div>
+    <div class="explanation-box hidden" id="host-explanation"></div>
 
     <div class="host-actions">
       <button class="btn btn-primary" id="host-start-btn" onclick="hostStartQuestion()">▶️ ابدأ السؤال (30 ثانية)</button>
@@ -360,6 +411,7 @@
     <div class="question-text" id="player-question">انتظر بدء السؤال من شاشة العرض...</div>
     <div id="player-options"></div>
     <p id="player-feedback" style="text-align:center; font-weight:800; margin-top:12px;"></p>
+    <div class="explanation-box hidden" id="player-explanation"></div>
 
     <div id="player-podium-box" class="hidden">
       <h3 style="text-align:center; margin:18px 0 6px;">🏆 الترتيب النهائي</h3>
@@ -375,29 +427,70 @@
 <script>
   const QUESTIONS = [
     {
-      q: "ما هو اسم اللاعب رقم 05 في ريال مدريد؟",
-      options: ["أ) محمد سحيمي", "ب) كريستيانو رونالدو", "ج) زياد الجزيري", "د) جود بيلينجهام"],
-      correct: 1
+      q: "حسب الفصل 111، ما هي نسبة المساهمة العمومية (المباشرة أو غير المباشرة) في رأس مال المؤسسة التي تُخضع أعوانها ومتصرفيها لزجر أخطاء التصرف؟",
+      options: [
+        "أ) 25% فأكثر",
+        "ب) 34% فأكثر",
+        "ج) 50% أو أكثر",
+        "د) 75% فأكثر"
+      ],
+      correct: 2,
+      explanation: "ينص الفصل 111 على نسبة 50% أو أكثر من رأس المال (مباشرة أو غير مباشرة)."
     },
     {
-      q: "عند مشاركة معطيات إدارية سرية مع أدوات ذكاء اصطناعي، ما هو التصرف الأصح؟",
-      options: ["أ) نسخها مباشرة لأي موقع مجاني", "ب) نشرها للعموم", "ج) حماية المعطيات واستعمال حلول محلية أو منزوعة الهوية", "د) إرسالها عبر حسابات شخصية"],
-      correct: 2
+      q: "أي من الفئات التالية ورد التنصيص عليها صراحةً في الفصل 111؟",
+      options: [
+        "أ) مزوّدو الخواص المتعاقدون فقط",
+        "ب) رؤساء وأعوان الهيئات الدستورية المستقلة والتعديلية",
+        "ج) المحامون المرسّمون لدى التعقيب",
+        "د) مراقبو الحسابات الخواص خارج الهياكل المذكورة"
+      ],
+      correct: 1,
+      explanation: "يشمل الفصل 111 رؤساء وأعوان الهيئات الدستورية المستقلة وغيرها من الهيئات العمومية المستقلة والهيئات التعديلية."
     },
     {
-      q: "ما هو العنصر الأهم للحصول على إجابة دقيقة من أداة ذكاء اصطناعي؟",
-      options: ["أ) صياغة سؤال واضح ودقيق (Prompt)", "ب) كتابة كلمة واحدة فقط", "ج) إغلاق الشاشة", "د) تغيير لون المتصفح"],
-      correct: 0
+      q: "في مادة زجر أخطاء التصرف، من يخصّه التنصيص الأخير في الفصل 111؟",
+      options: [
+        "أ) آمرو قبض موارد وصرف نفقات الدولة والمؤسسات العمومية والجماعات المحلية",
+        "ب) أمناء المال في الجمعيات الخاصة فقط",
+        "ج) رؤساء البلديات السابقون بعد إحالتهم على التقاعد دون استثناء",
+        "د) أعوان الضابطة العدلية فقط"
+      ],
+      correct: 0,
+      explanation: "يُخضع الفصل 111 صراحةً آمري قبض الموارد وصرف النفقات للهياكل المذكورة."
     },
     {
-      q: "أي من المهام التالية يُفضّل التحقق البشري منها بعد توليدها آلياً؟",
-      options: ["أ) اقتراح أفكار أولية", "ب) تلخيص نص غير رسمي", "ج) القرارات الرسمية والأرقام القانونية", "د) تنسيق جدول بسيط"],
-      correct: 2
+      q: "حسب الفصل 112، بأي سببين تنقضي المسؤولية في مادة زجر أخطاء التصرف؟",
+      options: [
+        "أ) الاستقالة أو النقل الإداري",
+        "ب) التقادم أو وفاة المدعى عليه",
+        "ج) تسليط عقوبة تأديبية أو إرجاع المبلغ",
+        "د) صدور قرار حفظ أولي من الإدارة"
+      ],
+      correct: 1,
+      explanation: "الفصل 112 واضح: تنقضي المسؤولية بالتقادم أو بوفاة المدعى عليه."
     },
     {
-      q: "ما هو سر نجاح العمل الجماعي في العروض التفاعلية؟",
-      options: ["أ) إطالة وقت الشرح دون تفاعل", "ب) تقسيم الوقت بوضوح وإشراك الجميع", "ج) الاكتفاء بالقراءة من الورقة", "د) تجاهل أسئلة الزملاء"],
-      correct: 1
+      q: "مؤسسة تمتلك فيها الدولة 40% فقط من رأس المال بصفة مباشرة ولا توجد مساهمة غير مباشرة إضافية؛ هل تندرج آلياً تحت شرط الـ50% في الفصل 111؟",
+      options: [
+        "أ) نعم، لأن أي مساهمة عمومية تكفي",
+        "ب) لا، لأن الشرط في الفصل 111 هو 50% أو أكثر",
+        "ج) نعم، إذا كانت منشأة صناعية",
+        "د) لا، إلا بقرار من وزير المالية"
+      ],
+      correct: 1,
+      explanation: "المعيار النصي في الفصل 111 هو بلوغ نسبة 50% أو أكثر من رأس المال."
+    },
+    {
+      q: "ما هو الفرق الدقيق بين الفصل 112 والفصل 119 بخصوص التقادم في مادة زجر أخطاء التصرف؟",
+      options: [
+        "أ) الفصل 112 يضبط مدة 5 سنوات، والفصل 119 يضيف الوفاة",
+        "ب) الفصل 112 يقرّر الانقضاء بالتقادم أو الوفاة، والفصل 119 يضبط أجل رفع الدعوى (5 سنوات، وقد يمتد لغلق الميزانية/المصادقة)",
+        "ج) لا علاقة بين الفصلين لأن التقادم يخص المحاسبين فقط",
+        "د) الفصل 119 يلغي التقادم في صورة وجود خطية"
+      ],
+      correct: 1,
+      explanation: "الفصل 112 يقرّ مبدأ انقضاء المسؤولية بالتقادم أو وفاة المدعى عليه، بينما يحدّد الفصل 119 أجل رفع الدعوى (5 سنوات، مع إمكانية الامتداد إلى غلق الميزانية أو المصادقة على الحسابات)."
     }
   ];
 
@@ -564,6 +657,15 @@
 
       const showBars = currentStatus === "revealed" || currentStatus === "finished";
       renderHostQuestion(data.answers || {}, showBars);
+
+      const expBox = document.getElementById("host-explanation");
+      const qObj = QUESTIONS[currentQIndex] || QUESTIONS[0];
+      if (currentStatus === "revealed" && qObj.explanation) {
+        expBox.textContent = "💡 توضيح: " + qObj.explanation;
+        expBox.classList.remove("hidden");
+      } else {
+        expBox.classList.add("hidden");
+      }
 
       if (currentStatus === "finished") {
         renderPodium(data.scores || {}, "host-podium", "host-podium-box");
@@ -739,7 +841,7 @@
 
     const teams = scoreKeys.sort((a, b) => (scores[b] || 0) - (scores[a] || 0));
     if (allTeams.length === 0) {
-      list.innerHTML = "<div style='color:#94a3b8; text-align:center;'>في انتظار انضمام الفرق...</div>";
+      list.innerHTML = "<div style='color:#64748b; text-align:center;'>في انتظار انضمام الفرق...</div>";
       return;
     }
 
@@ -748,7 +850,7 @@
       const answeredMark = answers[t] !== undefined ? "✅ جاوب" : "⏳";
       const crown = i === 0 && (scores[t] || 0) > 0 ? "👑 " : "";
       return `<div class="score-row">
-                <span>${crown}${t} <small style="color:#94a3b8;">(${answeredMark})</small></span>
+                <span>${crown}${t} <small style="color:#64748b;">(${answeredMark})</small></span>
                 <strong>${scores[t] || 0} نقطة</strong>
               </div>`;
     }).join("");
@@ -817,15 +919,18 @@
         lastQ = qIdx;
         hasAnsweredThisQ = false;
         document.getElementById("player-feedback").textContent = "";
+        document.getElementById("player-explanation").classList.add("hidden");
       }
 
       if (currentStatus === "waiting") {
         document.getElementById("player-podium-box").classList.add("hidden");
+        document.getElementById("player-explanation").classList.add("hidden");
         document.getElementById("player-status").textContent = "في انتظار بدء السؤال...";
         document.getElementById("player-question").textContent = "استعد للسؤال رقم " + (qIdx + 1);
         document.getElementById("player-options").innerHTML = "";
       } else if (currentStatus === "active") {
         document.getElementById("player-podium-box").classList.add("hidden");
+        document.getElementById("player-explanation").classList.add("hidden");
         document.getElementById("player-status").textContent = "جاوب توّا!";
         document.getElementById("player-question").textContent = qObj.q;
         if (!hasAnsweredThisQ) renderPlayerOptions(qObj);
@@ -834,21 +939,28 @@
         const myAns = data.answers ? data.answers[myTeam] : undefined;
         const chosen = (typeof myAns === "object" && myAns !== null) ? myAns.option : myAns;
         const fb = document.getElementById("player-feedback");
+        const expBox = document.getElementById("player-explanation");
 
         renderPlayerRevealedOptions(qObj, chosen);
 
         if (chosen === qObj.correct) {
           fb.textContent = "✅ إجابة صحيحة! تم احتساب النقاط مع بونص السرعة";
-          fb.style.color = "#22c55e";
+          fb.style.color = "#16a34a";
           if (lastPlayedRevealQ !== qIdx) {
             lastPlayedRevealQ = qIdx;
             playSound("correct");
           }
         } else {
           fb.textContent = "❌ إجابة خاطئة أو ما لحّقتش — الصحيحة: " + qObj.options[qObj.correct];
-          fb.style.color = "#ef4444";
+          fb.style.color = "#dc2626";
+        }
+
+        if (qObj.explanation) {
+          expBox.textContent = "💡 توضيح: " + qObj.explanation;
+          expBox.classList.remove("hidden");
         }
       } else if (currentStatus === "finished") {
+        document.getElementById("player-explanation").classList.add("hidden");
         document.getElementById("player-status").textContent = "انتهت المسابقة!";
         document.getElementById("player-question").textContent = "شاهد منصة التتويج النهائية 🏆";
         document.getElementById("player-options").innerHTML = "";
@@ -876,7 +988,7 @@
         });
 
         document.getElementById("player-feedback").textContent = "تم إرسال إجابتك! انتظر النتيجة...";
-        document.getElementById("player-feedback").style.color = "#facc15";
+        document.getElementById("player-feedback").style.color = "#d97706";
       };
       box.appendChild(btn);
     });
@@ -918,7 +1030,7 @@
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    const colors = ["#facc15", "#dc2626", "#22c55e", "#f87171", "#ffffff"];
+    const colors = ["#d97706", "#b91c1c", "#16a34a", "#f87171", "#0f172a"];
     const pieces = Array.from({ length: 110 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * -canvas.height,
@@ -954,4 +1066,5 @@
 </script>
 </body>
 </html>
+
 
