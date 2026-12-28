@@ -1,25 +1,25 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مسابقة الفرق التفاعلية - 5 أسئلة</title>
+  <title>مسابقة الفرق التفاعلية - ENA</title>
   <style>
     :root {
       --bg: #0f172a;
       --card: #1e293b;
-      --accent: #38bdf8;
+      --accent: #dc2626;
+      --accent-soft: #f87171;
       --green: #22c55e;
       --red: #ef4444;
       --gold: #facc15;
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --muted: #cbd5e1;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      background: radial-gradient(circle at top, #172554, var(--bg) 60%);
+      background: radial-gradient(circle at top, #450a0a, var(--bg) 62%);
       color: var(--text);
       display: flex;
       justify-content: center;
@@ -38,13 +38,30 @@
     .container {
       width: 100%;
       max-width: 760px;
-      background: rgba(30, 41, 59, 0.96);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(24, 24, 34, 0.96);
+      border: 1px solid rgba(220, 38, 38, 0.35);
       border-radius: 20px;
       padding: 22px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
       position: relative;
       z-index: 1;
+    }
+    .brand-logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .brand-logo-card {
+      background: #ffffff;
+      padding: 8px 16px;
+      border-radius: 14px;
+      border: 2px solid rgba(220, 38, 38, 0.45);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    }
+    .brand-logo-card img {
+      height: 58px;
+      width: auto;
+      display: block;
     }
     h1, h2, h3 { margin-top: 0; text-align: center; }
     .hidden { display: none !important; }
@@ -60,35 +77,44 @@
       transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-primary { background: linear-gradient(135deg, #38bdf8, #0ea5e9); color: #0f172a; }
-    .btn-success { background: linear-gradient(135deg, #22c55e, #16a34a); color: #052e16; }
-    .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
+    .btn-primary {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35);
+    }
+    .btn-success { background: linear-gradient(135deg, #22c55e, #15803d); color: #052e16; }
+    .btn-danger { background: linear-gradient(135deg, #991b1b, #7f1d1d); color: #fff; }
     .btn-option {
-      background: #334155;
+      background: #272736;
       color: var(--text);
       text-align: right;
-      border: 2px solid transparent;
+      border: 2px solid #3f3f54;
     }
-    .btn-option.selected { border-color: var(--accent); background: #0c4a6e; }
+    .btn-option:hover { border-color: rgba(239, 68, 68, 0.65); }
+    .btn-option.selected { border-color: var(--gold); background: #451a03; }
     .btn-option.correct { border-color: #86efac; background: #166534; color: #f0fdf4; }
     .btn-option.wrong { border-color: #fca5a5; background: #991b1b; color: #fef2f2; }
     input[type="text"] {
       width: 100%;
       padding: 14px;
       border-radius: 12px;
-      border: 1px solid #475569;
-      background: #0f172a;
+      border: 1px solid #52526b;
+      background: #11111a;
       color: var(--text);
       font-size: 1rem;
       margin-bottom: 10px;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent-soft);
     }
     .qr-box {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      background: #0f172a;
-      border: 1px solid #334155;
+      background: #11111a;
+      border: 1px solid rgba(220, 38, 38, 0.35);
       border-radius: 16px;
       padding: 14px;
       margin: 14px 0 18px;
@@ -102,7 +128,7 @@
     }
     .qr-link {
       font-size: 0.82rem;
-      color: var(--accent);
+      color: var(--accent-soft);
       word-break: break-all;
       text-align: center;
     }
@@ -110,11 +136,12 @@
       font-size: 2.1rem;
       font-weight: 900;
       text-align: center;
-      color: var(--accent);
+      color: var(--gold);
       margin: 10px 0 6px;
       padding: 8px;
       border-radius: 14px;
-      background: #0f172a;
+      background: #11111a;
+      border: 1px solid rgba(250, 204, 21, 0.25);
     }
     .timer-box.danger {
       color: #fca5a5;
@@ -128,19 +155,19 @@
     .time-progress-wrap {
       width: 100%;
       height: 10px;
-      background: #0f172a;
+      background: #11111a;
       border-radius: 999px;
       overflow: hidden;
       margin-bottom: 14px;
-      border: 1px solid #334155;
+      border: 1px solid #3f3f54;
     }
     .time-progress-bar {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #22c55e, #38bdf8);
+      background: linear-gradient(90deg, #facc15, #ef4444);
       transition: width 0.35s linear, background 0.3s ease;
     }
-    .time-progress-bar.danger { background: linear-gradient(90deg, #f97316, #ef4444); }
+    .time-progress-bar.danger { background: linear-gradient(90deg, #dc2626, #7f1d1d); }
     .question-text {
       font-size: 1.3rem;
       line-height: 1.55;
@@ -149,8 +176,8 @@
       font-weight: 700;
     }
     .option-bar-card {
-      background: #0f172a;
-      border: 2px solid #334155;
+      background: #11111a;
+      border: 2px solid #3f3f54;
       border-radius: 12px;
       padding: 10px 12px;
       margin-bottom: 8px;
@@ -162,7 +189,7 @@
       position: absolute;
       inset-block: 0;
       inset-inline-start: 0;
-      background: rgba(56, 189, 248, 0.16);
+      background: rgba(239, 68, 68, 0.22);
       z-index: 0;
       transition: width 0.45s ease;
     }
@@ -177,7 +204,7 @@
       font-weight: 700;
     }
     .leader-alert {
-      background: linear-gradient(90deg, rgba(250, 204, 21, 0.18), rgba(56, 189, 248, 0.18));
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.18), rgba(220, 38, 38, 0.22));
       border: 1px solid rgba(250, 204, 21, 0.55);
       color: #fef08a;
       padding: 10px 14px;
@@ -195,23 +222,24 @@
     .host-actions .btn { margin: 0; }
     .scoreboard {
       margin-top: 16px;
-      background: #0f172a;
+      background: #11111a;
       border-radius: 12px;
       padding: 12px;
-      border: 1px solid #334155;
+      border: 1px solid #3f3f54;
     }
     .score-row {
       display: flex;
       justify-content: space-between;
       padding: 9px 8px;
-      border-bottom: 1px solid #1e293b;
+      border-bottom: 1px solid #272736;
       font-size: 1.03rem;
     }
     .score-row:last-child { border-bottom: none; }
     .badge {
       display: inline-block;
-      background: #334155;
+      background: #272736;
       color: var(--text);
+      border: 1px solid rgba(239, 68, 68, 0.35);
       padding: 5px 12px;
       border-radius: 999px;
       font-size: 0.85rem;
@@ -227,11 +255,11 @@
     }
     .podium-step {
       flex: 1;
-      background: #0f172a;
+      background: #11111a;
       border-radius: 14px 14px 0 0;
       padding: 14px 8px;
       text-align: center;
-      border: 1px solid #334155;
+      border: 1px solid #3f3f54;
     }
     .podium-step.first {
       min-height: 160px;
@@ -239,10 +267,10 @@
       box-shadow: 0 0 24px rgba(250, 204, 21, 0.28);
     }
     .podium-step.second { min-height: 125px; border-color: #cbd5e1; }
-    .podium-step.third { min-height: 102px; border-color: #d97706; }
+    .podium-step.third { min-height: 102px; border-color: #dc2626; }
     .podium-medal { font-size: 2rem; }
     .podium-name { font-weight: 800; margin-top: 6px; word-break: break-word; }
-    .podium-score { color: var(--accent); font-size: 0.96rem; margin-top: 4px; font-weight: 700; }
+    .podium-score { color: var(--gold); font-size: 0.96rem; margin-top: 4px; font-weight: 700; }
     @media (max-width: 560px) {
       .host-actions { grid-template-columns: 1fr; }
     }
@@ -252,6 +280,16 @@
 <canvas id="confetti-canvas"></canvas>
 
 <div class="container">
+  <div class="brand-logo-wrap">
+    <div class="brand-logo-card">
+      <img
+        src="./ena-logo.png"
+        alt="شعار المدرسة الوطنية للإدارة"
+        onerror="this.closest('.brand-logo-wrap').style.display='none';"
+      />
+    </div>
+  </div>
+
   <!-- 1. شاشة البداية -->
   <div id="setup-screen">
     <h1>🏆 مسابقة الفرق</h1>
@@ -265,7 +303,7 @@
 
     <button class="btn btn-primary" onclick="openHostWithPin(startAsHost)">🖥️ أنا المضيف (شاشة العرض / السبورة)</button>
 
-    <hr style="border-color:#334155; margin:20px 0;">
+    <hr style="border-color:#3f3f54; margin:20px 0;">
     <input type="text" id="team-name-input" placeholder="اكتب اسم فريقك (مثال: الفريق 1)" />
     <button class="btn btn-option" style="text-align:center;" onclick="joinAsPlayer()">📱 دخول كفريق للإجابة</button>
   </div>
@@ -838,7 +876,7 @@
         });
 
         document.getElementById("player-feedback").textContent = "تم إرسال إجابتك! انتظر النتيجة...";
-        document.getElementById("player-feedback").style.color = "#38bdf8";
+        document.getElementById("player-feedback").style.color = "#facc15";
       };
       box.appendChild(btn);
     });
@@ -880,7 +918,7 @@
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    const colors = ["#facc15", "#38bdf8", "#22c55e", "#f472b6", "#fb923c"];
+    const colors = ["#facc15", "#dc2626", "#22c55e", "#f87171", "#ffffff"];
     const pieces = Array.from({ length: 110 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * -canvas.height,
@@ -916,3 +954,4 @@
 </script>
 </body>
 </html>
+
