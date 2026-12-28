@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -769,6 +770,7 @@
       const data = snap.val();
       if (!data) return;
 
+      currentStatus = data.status || "waiting";
       const qIdx = data.questionIndex || 0;
       const qObj = QUESTIONS[qIdx] || QUESTIONS[0];
       updateTimerVisuals("player-timer", "player-progress-bar", data.timeLeft);
@@ -779,17 +781,17 @@
         document.getElementById("player-feedback").textContent = "";
       }
 
-      if (data.status === "waiting") {
+      if (currentStatus === "waiting") {
         document.getElementById("player-podium-box").classList.add("hidden");
         document.getElementById("player-status").textContent = "في انتظار بدء السؤال...";
         document.getElementById("player-question").textContent = "استعد للسؤال رقم " + (qIdx + 1);
         document.getElementById("player-options").innerHTML = "";
-      } else if (data.status === "active") {
+      } else if (currentStatus === "active") {
         document.getElementById("player-podium-box").classList.add("hidden");
         document.getElementById("player-status").textContent = "جاوب توّا!";
         document.getElementById("player-question").textContent = qObj.q;
         if (!hasAnsweredThisQ) renderPlayerOptions(qObj);
-      } else if (data.status === "revealed") {
+      } else if (currentStatus === "revealed") {
         document.getElementById("player-status").textContent = "انتهى الوقت";
         const myAns = data.answers ? data.answers[myTeam] : undefined;
         const chosen = (typeof myAns === "object" && myAns !== null) ? myAns.option : myAns;
@@ -808,7 +810,7 @@
           fb.textContent = "❌ إجابة خاطئة أو ما لحّقتش — الصحيحة: " + qObj.options[qObj.correct];
           fb.style.color = "#ef4444";
         }
-      } else if (data.status === "finished") {
+      } else if (currentStatus === "finished") {
         document.getElementById("player-status").textContent = "انتهت المسابقة!";
         document.getElementById("player-question").textContent = "شاهد منصة التتويج النهائية 🏆";
         document.getElementById("player-options").innerHTML = "";
@@ -914,4 +916,3 @@
 </script>
 </body>
 </html>
-
